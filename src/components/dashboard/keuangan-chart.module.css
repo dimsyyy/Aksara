@@ -1,0 +1,181 @@
+.wrap {
+  display: grid;
+  gap: var(--space-md);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-lg);
+  color: var(--color-ink-2);
+  font-size: var(--text-xs);
+  font-weight: 500;
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+.income {
+  background: var(--color-accent);
+}
+
+.expense {
+  background: var(--color-accent-2);
+}
+
+.chart {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+}
+
+.yAxis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 240px;
+  padding-right: var(--space-xs);
+  color: var(--color-muted);
+  font-size: 0.6875rem;
+  line-height: 1;
+  text-align: right;
+}
+
+.plot {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 240px;
+  padding-top: var(--space-sm);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+
+.gridLine {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 0;
+  border-top: var(--rule-hair) dashed var(--color-rule);
+  pointer-events: none;
+}
+
+.gridTop {
+  top: var(--space-sm);
+}
+
+.gridMid {
+  top: calc(50% + var(--space-xs));
+}
+
+.group {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  height: 100%;
+  min-width: 0;
+}
+
+.bar {
+  display: block;
+  width: clamp(3px, 34%, 10px);
+  border-radius: 3px 3px 0 0;
+  transform-origin: bottom;
+  transition: filter var(--dur-fast) var(--ease-out);
+}
+
+.group:hover .bar {
+  filter: brightness(1.18);
+}
+
+.axis {
+  display: flex;
+  gap: 2px;
+  margin-top: var(--space-xs);
+  margin-left: 56px;
+}
+
+.axisLabel {
+  flex: 1;
+  overflow: hidden;
+  color: var(--color-muted);
+  font-size: 0.6875rem;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.axisLabelHidden {
+  visibility: hidden;
+}
+
+.empty {
+  display: grid;
+  place-content: center;
+  gap: var(--space-xs);
+  min-height: 240px;
+  padding: var(--space-xl) var(--space-md);
+  border-radius: var(--radius-inner);
+  background: var(--field-bg);
+  box-shadow: var(--field-ring);
+  text-align: center;
+}
+
+.emptyTitle {
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.emptyCopy {
+  max-width: 34ch;
+  margin-inline: auto;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.caption {
+  max-width: var(--measure);
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+}
+
+@media (max-width: 560px) {
+  .chart {
+    grid-template-columns: 44px minmax(0, 1fr);
+  }
+
+  .yAxis,
+  .plot {
+    height: 200px;
+  }
+
+  .axis {
+    margin-left: 44px;
+  }
+
+  .axisLabel {
+    font-size: 0.625rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar {
+    transition: none;
+  }
+}

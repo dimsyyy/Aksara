@@ -1,3 +1,4 @@
+import { io } from "next/cache";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AuthCard } from "@/components/auth/AuthCard";
@@ -17,6 +18,7 @@ export default function RegisterPage() {
 }
 
 async function RegisterContent() {
+  await io();
   const session = await getSession();
   if (session) redirect(session.activeUsahaId ? "/dashboard" : "/usaha");
 

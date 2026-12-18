@@ -32,6 +32,51 @@ CREATE TABLE usaha_anggota (
   CONSTRAINT fk_usaha_anggota_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE akun (
+  id int unsigned NOT NULL AUTO_INCREMENT,
+  usaha_id int unsigned NOT NULL,
+  kode varchar(20) NOT NULL,
+  nama varchar(120) NOT NULL,
+  tipe enum('aset','kewajiban','ekuitas','pendapatan','beban') NOT NULL,
+  saldo_normal enum('debit','kredit') NOT NULL,
+  is_kas tinyint(1) NOT NULL DEFAULT 0,
+  created_at timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_akun_usaha_kode (usaha_id, kode),
+  KEY idx_akun_usaha_tipe (usaha_id, tipe),
+  CONSTRAINT fk_akun_usaha FOREIGN KEY (usaha_id) REFERENCES usaha (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE jurnal (
+  id int unsigned NOT NULL AUTO_INCREMENT,
+  usaha_id int unsigned NOT NULL,
+  nomor varchar(40) NOT NULL,
+  tanggal date NOT NULL,
+  keterangan varchar(255) NOT NULL,
+  created_by int unsigned DEFAULT NULL,
+  created_at timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_jurnal_usaha_nomor (usaha_id, nomor),
+  KEY idx_jurnal_usaha_tanggal (usaha_id, tanggal),
+  CONSTRAINT fk_jurnal_usaha FOREIGN KEY (usaha_id) REFERENCES usaha (id) ON DELETE CASCADE,
+  CONSTRAINT fk_jurnal_created_by FOREIGN KEY (created_by) REFERENCES users (id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE jurnal_baris (
+  id int unsigned NOT NULL AUTO_INCREMENT,
+  jurnal_id int unsigned NOT NULL,
+  akun_id int unsigned NOT NULL,
+  debit decimal(15,2) NOT NULL DEFAULT 0,
+  kredit decimal(15,2) NOT NULL DEFAULT 0,
+  PRIMARY KEY (id),
+  KEY idx_jurnal_baris_jurnal (jurnal_id),
+  KEY idx_jurnal_baris_akun (akun_id),
+  CONSTRAINT fk_jurnal_baris_jurnal FOREIGN KEY (jurnal_id) REFERENCES jurnal (id) ON DELETE CASCADE,
+  CONSTRAINT fk_jurnal_baris_akun FOREIGN KEY (akun_id) REFERENCES akun (id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE sessions (
   id char(64) NOT NULL,
   user_id int unsigned NOT NULL,

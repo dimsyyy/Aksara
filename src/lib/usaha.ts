@@ -1,4 +1,5 @@
 import type { ResultSetHeader, RowDataPacket } from "mysql2/promise";
+import { seedAkunDefault } from "./akun";
 import { pool } from "./db";
 import { isRole } from "./roles";
 import {
@@ -72,6 +73,8 @@ export async function createUsahaForUser(
       "INSERT INTO usaha_anggota (usaha_id, user_id, role) VALUES (?, ?, 'pemilik')",
       [usahaId, userId],
     );
+
+    await seedAkunDefault(connection, usahaId, jenis);
 
     await connection.commit();
     return usahaId;

@@ -1,3 +1,4 @@
+import { io } from "next/cache";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AppHeader } from "@/components/app/AppHeader";
@@ -31,6 +32,7 @@ async function UsahaContent({
 }: {
   searchParams: UsahaSearchParams;
 }) {
+  await io();
   const session = await getSession();
   if (!session) redirect("/login");
 

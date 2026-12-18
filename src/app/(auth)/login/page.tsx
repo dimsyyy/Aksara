@@ -1,3 +1,4 @@
+import { io } from "next/cache";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AuthCard } from "@/components/auth/AuthCard";
@@ -27,6 +28,7 @@ async function LoginContent({
 }: {
   searchParams: LoginSearchParams;
 }) {
+  await io();
   const session = await getSession();
   if (session) redirect(session.activeUsahaId ? "/dashboard" : "/usaha");
 
