@@ -2,8 +2,8 @@
 
 import { useActionState } from "react";
 import { registerAction, type AuthState } from "@/app/actions/auth";
+import { useReveal } from "@/hooks/useReveal";
 import { PasswordField } from "./PasswordField";
-import { useReveal } from "./useReveal";
 import styles from "./auth-ui.module.css";
 
 const INITIAL_STATE: AuthState = {};
@@ -29,8 +29,9 @@ export function RegisterForm() {
       ) : null}
 
       <p className={styles.note} data-reveal>
-        Akun baru terdaftar sebagai Pemilik. Akun Admin untuk pegawai
-        ditambahkan kemudian dari daftar pegawai.
+        Akun baru belum terikat usaha. Setelah masuk, buat usaha pertama Anda
+        sebagai Pemilik. Akun Admin untuk pegawai ditambahkan kemudian dari
+        daftar pegawai.
       </p>
 
       <div className={styles.field} data-reveal>

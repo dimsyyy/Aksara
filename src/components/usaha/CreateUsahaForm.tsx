@@ -1,0 +1,148 @@
+"use client";
+
+import { MotionConfig, motion } from "motion/react";
+import { useActionState, useState } from "react";
+import { createUsahaAction, type UsahaFormState } from "@/app/actions/usaha";
+import { useReveal } from "@/hooks/useReveal";
+import type { JenisUsaha } from "@/lib/usaha-meta";
+import styles from "./usaha-ui.module.css";
+
+const JENIS_OPTIONS: Array<{
+  value: JenisUsaha;
+  letter: string;
+  label: string;
+  description: string;
+}> = [
+  {
+    value: "perdagangan",
+    letter: "D",
+    label: "Perdagangan",
+    description: "Jual beli barang dan stok.",
+  },
+  {
+    value: "pertanian",
+    letter: "T",
+    label: "Pertanian",
+    description: "Biaya tanam, panen, dan hasil.",
+  },
+  {
+    value: "perorangan",
+    letter: "P",
+    label: "Perorangan",
+    description: "Usaha jasa dan keperluan pribadi.",
+  },
+];
+
+const INITIAL_STATE: UsahaFormState = {};
+
+export function CreateUsahaForm({ hasUsaha }: { hasUsaha: boolean }) {
+  const [state, formAction, pending] = useActionState(
+    createUsahaAction,
+    INITIAL_STATE,
+  );
+  const [choice, setChoice] = useState<JenisUsaha | null>(null);
+  const jenis = choice ?? state.jenis ?? "perdagangan";
+  const revealRef = useReveal<HTMLFormElement>();
+
+  return (
+    <form
+      ref={revealRef}
+      action={formAction}
+      className={styles.form}
+      noValidate
+    >
+      {state.error ? (
+        <p className={styles.error} role="alert" data-reveal>
+          {state.error}
+        </p>
+      ) : null}
+
+      <p className={styles.note} data-reveal>
+        {hasUsaha
+          ? "Usaha baru akan ditambahkan ke akun ini dan Anda tercatat sebagai Pemilik."
+          : "Usaha pertama Anda akan langsung tercatat atas nama Anda sebagai Pemilik."}
+      </p>
+
+      <div className={styles.field} data-reveal>
+        <label className={styles.label} htmlFor="usaha-nama">
+          Nama usaha
+        </label>
+        <input
+          id="usaha-nama"
+          name="nama"
+          type="text"
+          className={styles.input}
+          autoComplete="organization"
+          required
+          placeholder="Contoh: Toko Sumber Rezeki"
+          defaultValue={state.nama ?? ""}
+        />
+      </div>
+
+      <fieldset className={styles.typeFieldset} data-reveal>
+        <legend className={`${styles.label} ${styles.typeLegend}`}>
+          Jenis usaha
+        </legend>
+        <MotionConfig reducedMotion="user">
+          <div className={styles.typeList}>
+            {JENIS_OPTIONS.map((option) => {
+              const active = jenis === option.value;
+              return (
+                <label
+                  key={option.value}
+                  className={`${styles.typeOption} ${
+                    active ? styles.typeOptionActive : ""
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="jenis_usaha"
+                    value={option.value}
+                    checked={active}
+                    onChange={() => setChoice(option.value)}
+                    className={styles.typeInput}
+                  />
+                  <span className={styles.typeAvatar} aria-hidden="true">
+                    {option.letter}
+                  </span>
+                  <span className={styles.typeText}>
+                    <span className={styles.typeName}>{option.label}</span>
+                    <span className={styles.typeDesc}>
+                      {option.description}
+                    </span>
+                  </span>
+                  <span className={styles.typeDot} aria-hidden="true">
+                    {active ? (
+                      <motion.span
+                        layoutId="usaha-jenis-dot"
+                        className={styles.typeDotFill}
+                        transition={{
+                          duration: 0.2,
+                          ease: [0.22, 1, 0.36, 1],
+                        }}
+                      />
+                    ) : null}
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+        </MotionConfig>
+      </fieldset>
+
+      <button
+        type="submit"
+        className={styles.submit}
+        disabled={pending}
+        aria-busy={pending}
+        data-reveal
+      >
+        {pending
+          ? "Menyimpan..."
+          : hasUsaha
+            ? "Tambah usaha"
+            : "Buat usaha"}
+      </button>
+    </form>
+  );
+}

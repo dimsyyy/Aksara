@@ -8,7 +8,7 @@ import { getSession } from "@/lib/auth";
 type LoginSearchParams = Promise<{ registered?: string }>;
 
 const TITLE = "Masuk ke Aksara";
-const DESCRIPTION = "Pilih peran, lalu masuk dengan akun Anda";
+const DESCRIPTION = "Masuk dengan username dan password akun Anda";
 
 export default function LoginPage({
   searchParams,
@@ -28,7 +28,7 @@ async function LoginContent({
   searchParams: LoginSearchParams;
 }) {
   const session = await getSession();
-  if (session) redirect("/dashboard");
+  if (session) redirect(session.activeUsahaId ? "/dashboard" : "/usaha");
 
   const params = await searchParams;
   const registered = params.registered === "1";

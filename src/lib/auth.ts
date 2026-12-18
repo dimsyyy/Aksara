@@ -1,8 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
-import type { RowDataPacket } from "mysql2/promise";
+import type { ResultSetHeader, RowDataPacket } from "mysql2/promise";
 import { pool } from "./db";
-import { isRole, type Role } from "./roles";
 
 export { ROLES, ROLE_LABELS, isRole } from "./roles";
 export type { Role } from "./roles";
@@ -10,26 +9,26 @@ export type { Role } from "./roles";
 export const SESSION_COOKIE = "aksara_session";
 const SESSION_DAYS = 7;
 
-export type SessionUser = {
+export type Session = {
   id: number;
   name: string;
   username: string;
   email: string | null;
-  role: Role;
+  activeUsahaId: number | null;
 };
 
 function hashToken(token: string) {
   return createHash("sha256").update(token).digest("hex");
 }
 
-export async function getSession(): Promise<SessionUser | null> {
+export async function getSession(): Promise<Session | null> {
   const store = await cookies();
   const token = store.get(SESSION_COOKIE)?.value;
   if (!token) return null;
 
   try {
     const [rows] = await pool.query<RowDataPacket[]>(
-      `SELECT u.id, u.name, u.username, u.email, u.role
+      `SELECT u.id, u.name, u.username, u.email, s.active_usaha_id
        FROM sessions s
        JOIN users u ON u.id = s.user_id
        WHERE s.id = ? AND s.expires_at > NOW()
@@ -37,14 +36,15 @@ export async function getSession(): Promise<SessionUser | null> {
       [hashToken(token)],
     );
     const row = rows[0];
-    if (!row || !isRole(row.role)) return null;
+    if (!row) return null;
 
     return {
       id: Number(row.id),
       name: String(row.name),
       username: String(row.username),
       email: row.email ? String(row.email) : null,
-      role: row.role,
+      activeUsahaId:
+        row.active_usaha_id == null ? null : Number(row.active_usaha_id),
     };
   } catch (error) {
     console.error("Gagal membaca sesi:", error);
@@ -59,7 +59,7 @@ export async function createSession(userId: number) {
 
   await pool.query("DELETE FROM sessions WHERE expires_at <= NOW()");
   await pool.query(
-    "INSERT INTO sessions (id, user_id, expires_at) VALUES (?, ?, ?)",
+    "INSERT INTO sessions (id, user_id, active_usaha_id, expires_at) VALUES (?, ?, NULL, ?)",
     [id, userId, expiresAt],
   );
 
@@ -71,6 +71,19 @@ export async function createSession(userId: number) {
     path: "/",
     maxAge: SESSION_DAYS * 24 * 60 * 60,
   });
+}
+
+export async function setActiveUsaha(usahaId: number | null) {
+  const store = await cookies();
+  const token = store.get(SESSION_COOKIE)?.value;
+  if (!token) return false;
+
+  const [result] = await pool.query<ResultSetHeader>(
+    "UPDATE sessions SET active_usaha_id = ? WHERE id = ? AND expires_at > NOW()",
+    [usahaId, hashToken(token)],
+  );
+
+  return result.affectedRows > 0;
 }
 
 export async function destroySession() {

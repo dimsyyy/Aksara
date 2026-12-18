@@ -18,7 +18,7 @@ export default function RegisterPage() {
 
 async function RegisterContent() {
   const session = await getSession();
-  if (session) redirect("/dashboard");
+  if (session) redirect(session.activeUsahaId ? "/dashboard" : "/usaha");
 
   return (
     <AuthCard title={TITLE} description={DESCRIPTION}>

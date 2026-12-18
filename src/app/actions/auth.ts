@@ -3,18 +3,12 @@
 import bcrypt from "bcryptjs";
 import type { ResultSetHeader, RowDataPacket } from "mysql2/promise";
 import { redirect } from "next/navigation";
-import {
-  createSession,
-  destroySession,
-  isRole,
-  type Role,
-} from "@/lib/auth";
+import { createSession, destroySession } from "@/lib/auth";
 import { pool } from "@/lib/db";
 
 export type AuthState = {
   error?: string;
   success?: string;
-  role?: Role;
   name?: string;
   username?: string;
   email?: string;
@@ -71,7 +65,7 @@ export async function registerAction(
 
     const passwordHash = await bcrypt.hash(password, BCRYPT_COST);
     await pool.query<ResultSetHeader>(
-      "INSERT INTO users (name, username, email, password_hash, role) VALUES (?, ?, ?, ?, 'pemilik')",
+      "INSERT INTO users (name, username, email, password_hash) VALUES (?, ?, ?, ?)",
       [name, username, email || null, passwordHash],
     );
   } catch (error) {
@@ -92,22 +86,17 @@ export async function loginAction(
 ): Promise<AuthState> {
   const username = readText(formData, "username").toLowerCase();
   const password = readText(formData, "password");
-  const roleValue = formData.get("role");
-  const requestedRole = isRole(roleValue) ? roleValue : undefined;
-  const values: AuthState = { username: username || undefined, role: requestedRole };
+  const values: AuthState = { username: username || undefined };
 
   const fail = (error: string): AuthState => ({ ...values, error });
 
   if (!username || !password) {
     return fail("Username dan password wajib diisi.");
   }
-  if (!requestedRole) {
-    return fail("Pilih peran masuk terlebih dahulu.");
-  }
 
   try {
     const [rows] = await pool.query<RowDataPacket[]>(
-      "SELECT id, password_hash, role FROM users WHERE username = ? LIMIT 1",
+      "SELECT id, password_hash FROM users WHERE username = ? LIMIT 1",
       [username],
     );
     const user = rows[0];
@@ -115,8 +104,8 @@ export async function loginAction(
       ? await bcrypt.compare(password, String(user.password_hash))
       : false;
 
-    if (!user || !passwordOk || user.role !== requestedRole) {
-      return fail("Username, password, atau peran tidak sesuai.");
+    if (!user || !passwordOk) {
+      return fail("Username atau password tidak sesuai.");
     }
 
     await createSession(Number(user.id));
@@ -125,7 +114,7 @@ export async function loginAction(
     return fail("Terjadi kendala saat masuk. Coba lagi.");
   }
 
-  redirect("/dashboard");
+  redirect("/usaha");
 }
 
 export async function logoutAction() {

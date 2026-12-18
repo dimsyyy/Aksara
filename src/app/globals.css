@@ -1,5 +1,5 @@
 /* Hallmark · shape: app screen · genre: modern-minimal · theme: Dusk (by request)
- * nav: none · signature: role selector with dot · states: resting, hover, focus, pending, error, success · dusk: fog/periwinkle-apricot/glass
+ * nav: none · signature: business type selector with dot · states: resting, hover, focus, pending, error, success · dusk: fog/periwinkle-apricot/glass
  * axes: dark 17.5 268 / grotesk-sans Wix Madefor Display / cool 274 · posture: committed · contrast: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H5 E4 S4 R5 V4 · weakest: plain slate without photograph, answered with smoked glass card and hairline rules */
 /* waive: none */
@@ -54,8 +54,6 @@
   --glass-rule-strong: oklch(100% 0 0 / 0.12);
   --glass-inner: oklch(100% 0 0 / 0.05);
   --glass-inner-hover: oklch(100% 0 0 / 0.08);
-  --role-avatar-bg: oklch(100% 0 0 / 0.07);
-  --role-avatar-ring: oklch(100% 0 0 / 0.1);
   --note-bg: oklch(83% 0.095 62 / 0.1);
   --note-ring: oklch(83% 0.095 62 / 0.32);
   --day-rule: oklch(22% 0.022 268 / 0.24);

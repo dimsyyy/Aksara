@@ -4,7 +4,8 @@ import { getSession } from "@/lib/auth";
 
 async function HomeRedirect() {
   const session = await getSession();
-  redirect(session ? "/dashboard" : "/login");
+  if (!session) redirect("/login");
+  redirect(session.activeUsahaId ? "/dashboard" : "/usaha");
   return null;
 }
 

@@ -1,0 +1,97 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { getSession, setActiveUsaha } from "@/lib/auth";
+import {
+  createUsahaForUser,
+  getUsahaMembership,
+} from "@/lib/usaha";
+import {
+  isJenisUsaha,
+  type JenisUsaha,
+  type UsahaMembership,
+} from "@/lib/usaha-meta";
+
+export type UsahaFormState = {
+  error?: string;
+  nama?: string;
+  jenis?: JenisUsaha;
+};
+
+function readText(formData: FormData, key: string) {
+  const value = formData.get(key);
+  return typeof value === "string" ? value.trim() : "";
+}
+
+export async function createUsahaAction(
+  _previousState: UsahaFormState,
+  formData: FormData,
+): Promise<UsahaFormState> {
+  const session = await getSession();
+  if (!session) redirect("/login");
+
+  const nama = readText(formData, "nama");
+  const jenisValue = formData.get("jenis_usaha");
+  const jenis = isJenisUsaha(jenisValue) ? jenisValue : undefined;
+  const values: UsahaFormState = { nama: nama || undefined, jenis };
+  const fail = (error: string): UsahaFormState => ({ ...values, error });
+
+  if (nama.length < 2 || nama.length > 120) {
+    return fail("Nama usaha harus 2 sampai 120 karakter.");
+  }
+  if (!jenis) {
+    return fail("Pilih jenis usaha terlebih dahulu.");
+  }
+
+  let usahaId: number;
+  try {
+    usahaId = await createUsahaForUser(session.id, nama, jenis);
+  } catch (error) {
+    console.error("Gagal membuat usaha:", error);
+    return fail("Terjadi kendala saat membuat usaha. Coba lagi.");
+  }
+
+  let activated = false;
+  try {
+    activated = await setActiveUsaha(usahaId);
+  } catch (error) {
+    console.error("Gagal memilih usaha aktif:", error);
+    return fail(
+      "Usaha sudah dibuat, tetapi gagal membuka dashboard. Pilih usaha dari daftar.",
+    );
+  }
+
+  if (!activated) redirect("/login");
+  redirect("/dashboard");
+}
+
+export async function selectUsahaAction(formData: FormData) {
+  const session = await getSession();
+  if (!session) redirect("/login");
+
+  const usahaId = Number(formData.get("usahaId"));
+  if (!Number.isSafeInteger(usahaId) || usahaId <= 0) {
+    redirect("/usaha?error=akses");
+  }
+
+  let membership: UsahaMembership | null = null;
+  try {
+    membership = await getUsahaMembership(session.id, usahaId);
+  } catch (error) {
+    console.error("Gagal memeriksa akses usaha:", error);
+    redirect("/usaha?error=gangguan");
+  }
+
+  if (!membership) redirect("/usaha?error=akses");
+
+  let activated = false;
+  try {
+    activated = await setActiveUsaha(membership.id);
+  } catch (error) {
+    console.error("Gagal memilih usaha aktif:", error);
+    redirect("/usaha?error=gangguan");
+  }
+
+  if (!activated) redirect("/login");
+  redirect("/dashboard");
+}
