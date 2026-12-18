@@ -1,0 +1,187 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: Dusk (by request) · component: auth layout · dusk: fog/periwinkle-apricot/glass
+ * axes: dark 17.5 268 / grotesk-sans Wix Madefor Display / cool 274 · posture: committed · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V4 · weakest: small mobile fold, answered by stacked intro and compact card spacing */
+/* waive: none */
+
+.page {
+  position: relative;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: 0 clamp(24px, 5vw, 64px);
+  overflow: clip;
+  background: var(--color-paper);
+}
+
+.photoFrame {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: clip;
+  background: var(--color-fog);
+}
+
+.photo {
+  object-fit: cover;
+  object-position: 50% 46%;
+  filter: var(--photo-filter);
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 58% 72% at 22% 42%,
+      var(--scrim-fog),
+      var(--scrim-fog-soft) 78%
+    ),
+    linear-gradient(
+      to bottom,
+      var(--scrim-paper-soft) 66%,
+      var(--scrim-paper) 100%
+    );
+}
+
+.content {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  align-items: center;
+  gap: clamp(32px, 5vw, 80px);
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-block: clamp(32px, 5vh, 64px);
+}
+
+.intro {
+  max-width: 36rem;
+  padding-block: var(--space-sm);
+}
+
+.headline {
+  max-width: 10ch;
+  font-size: clamp(2.85rem, 5.3vw, 5.1rem);
+  line-height: 1.02;
+  color: var(--color-day-ink);
+  text-wrap: balance;
+}
+
+.lead {
+  margin-top: clamp(16px, 2vw, 24px);
+  max-width: 31ch;
+  font-size: clamp(1.05rem, 1.35vw, 1.28rem);
+  line-height: 1.5;
+  color: var(--color-day-muted);
+}
+
+.businessList {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs) var(--space-md);
+  margin-top: clamp(24px, 3vw, 40px);
+  padding-top: var(--space-md);
+  border-top: var(--rule-hair) solid var(--day-rule);
+  list-style: none;
+  color: var(--color-day-ink);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.businessList li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.businessList li + li::before {
+  content: "";
+  width: var(--rule-hair);
+  height: 14px;
+  background: var(--day-rule);
+}
+
+.panelSlot {
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+}
+
+.panelSlot > * {
+  width: 100%;
+}
+
+.credit {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-block: var(--space-md) clamp(16px, 2vw, 24px);
+  color: var(--color-ink-2);
+  font-size: var(--text-xs);
+}
+
+.credit a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  border-radius: var(--radius-inner);
+}
+
+.credit a:hover {
+  color: var(--color-ink);
+}
+
+.credit a:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+@media (max-width: 920px) {
+  .scrim {
+    background: linear-gradient(
+      to bottom,
+      var(--scrim-fog) 0%,
+      var(--scrim-fog) 30%,
+      var(--scrim-paper-mid) 56%,
+      var(--scrim-paper) 100%
+    );
+  }
+
+  .content {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-xl);
+    padding-block: var(--space-lg) var(--space-xl);
+  }
+
+  .intro {
+    max-width: 34rem;
+    padding-block: 0;
+  }
+
+  .headline {
+    max-width: 12ch;
+    font-size: clamp(2.35rem, 8vw, 3.5rem);
+  }
+
+  .lead {
+    max-width: 36ch;
+    font-size: var(--text-lg);
+  }
+
+  .businessList {
+    margin-top: var(--space-lg);
+  }
+
+  .panelSlot {
+    justify-content: flex-start;
+  }
+}
+
