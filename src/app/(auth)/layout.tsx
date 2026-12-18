@@ -1,4 +1,3 @@
-import Image from "next/image";
 import type { ReactNode } from "react";
 import { AuthNav } from "@/components/auth/AuthNav";
 import styles from "./auth.module.css";
@@ -7,14 +6,18 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
     <div className={styles.page}>
       <div className={styles.photoFrame} aria-hidden="true">
-        <Image
-          className={styles.photo}
-          src="/images/vallee-brouillard-1920.jpg"
-          alt=""
-          fill
-          priority
-          sizes="100vw"
-        />
+        <picture>
+          <source
+            media="(max-width: 920px)"
+            srcSet="/images/bg-finance-potrait.webp"
+          />
+          <img
+            className={styles.photo}
+            src="/images/bg-finance-landscape.webp"
+            alt=""
+            fetchPriority="high"
+          />
+        </picture>
       </div>
       <div className={styles.scrim} aria-hidden="true" />
 
@@ -38,19 +41,6 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         <div className={styles.panelSlot}>{children}</div>
       </div>
 
-      <footer className={styles.credit}>
-        <p>
-          Foto:{" "}
-          <a
-            href="https://commons.wikimedia.org/wiki/File:Vallee-brouillard.jpg"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Thomas Bresson
-          </a>
-          , CC BY 3.0, Wikimedia Commons
-        </p>
-      </footer>
     </div>
   );
 }
