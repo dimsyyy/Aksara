@@ -6,6 +6,7 @@ import { CreateUsahaForm } from "@/components/usaha/CreateUsahaForm";
 import { UsahaList } from "@/components/usaha/UsahaList";
 import { getSession } from "@/lib/auth";
 import { listUsahaByUser } from "@/lib/usaha";
+import { getTahunMulaiOptions } from "@/lib/usaha-meta";
 import styles from "./usaha.module.css";
 
 type UsahaSearchParams = Promise<{ error?: string }>;
@@ -98,7 +99,10 @@ async function UsahaContent({
                 {items.length > 0 ? "Tambah usaha" : "Buat usaha pertama"}
               </h2>
             </div>
-            <CreateUsahaForm hasUsaha={items.length > 0} />
+            <CreateUsahaForm
+              hasUsaha={items.length > 0}
+              tahunOptions={getTahunMulaiOptions()}
+            />
           </section>
         </div>
       </main>

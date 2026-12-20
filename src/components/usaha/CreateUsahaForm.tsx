@@ -35,14 +35,25 @@ const JENIS_OPTIONS: Array<{
 
 const INITIAL_STATE: UsahaFormState = {};
 
-export function CreateUsahaForm({ hasUsaha }: { hasUsaha: boolean }) {
+export function CreateUsahaForm({
+  hasUsaha,
+  tahunOptions,
+}: {
+  hasUsaha: boolean;
+  tahunOptions: number[];
+}) {
   const [state, formAction, pending] = useActionState(
     createUsahaAction,
     INITIAL_STATE,
   );
   const [choice, setChoice] = useState<JenisUsaha | null>(null);
+  const [tahun, setTahun] = useState<number>(
+    state.tahunMulai ?? tahunOptions[0] ?? new Date().getFullYear(),
+  );
   const jenis = choice ?? state.jenis ?? "perdagangan";
   const revealRef = useReveal<HTMLFormElement>();
+  const tahunTerbaru = tahunOptions[0] ?? tahun;
+  const tahunTerlama = tahunOptions[tahunOptions.length - 1] ?? tahun;
 
   return (
     <form
@@ -77,6 +88,29 @@ export function CreateUsahaForm({ hasUsaha }: { hasUsaha: boolean }) {
           placeholder="Contoh: Toko Sumber Rezeki"
           defaultValue={state.nama ?? ""}
         />
+      </div>
+
+      <div className={styles.field} data-reveal>
+        <label className={styles.label} htmlFor="usaha-tahun-mulai">
+          Tahun mulai usaha
+        </label>
+        <select
+          id="usaha-tahun-mulai"
+          name="tahun_mulai"
+          className={styles.input}
+          value={tahun}
+          onChange={(event) => setTahun(Number(event.target.value))}
+        >
+          {tahunOptions.map((option) => (
+            <option key={option} value={option}>
+              {option}
+            </option>
+          ))}
+        </select>
+        <p className={styles.fieldHint}>
+          Pilih bebas mulai tahun ini ({tahunTerbaru}) sampai 5 tahun ke
+          belakang ({tahunTerlama}).
+        </p>
       </div>
 
       <fieldset className={styles.typeFieldset} data-reveal>

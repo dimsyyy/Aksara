@@ -49,7 +49,7 @@ async function DashboardContent({
         <header className={styles.heading}>
           <div className={styles.headingText}>
             <p className={styles.eyebrow}>
-              {JENIS_USAHA_LABELS[usaha.jenis]} ·{" "}
+              {JENIS_USAHA_LABELS[usaha.jenis]} · Mulai {usaha.tahunMulai} ·{" "}
               {ROLE_LABELS[usaha.role]}
             </p>
             <h1 className={styles.title}>Dashboard</h1>

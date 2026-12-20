@@ -40,7 +40,8 @@ async function AkunContent() {
       <main className={styles.main}>
         <header className={styles.heading}>
           <p className={styles.eyebrow}>
-            {JENIS_USAHA_LABELS[usaha.jenis]} · {ROLE_LABELS[usaha.role]}
+            {JENIS_USAHA_LABELS[usaha.jenis]} · Mulai {usaha.tahunMulai} ·{" "}
+            {ROLE_LABELS[usaha.role]}
           </p>
           <h1 className={styles.title}>Bagan Akun</h1>
           <p className={styles.lead}>

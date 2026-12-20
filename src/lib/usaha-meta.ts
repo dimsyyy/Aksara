@@ -17,9 +17,34 @@ export function isJenisUsaha(value: unknown): value is JenisUsaha {
   );
 }
 
+export const TAHUN_MULAI_MAX_MUNDUR = 5;
+
+export function getTahunMulaiBounds(now = new Date()) {
+  const currentYear = now.getFullYear();
+  return {
+    min: currentYear - TAHUN_MULAI_MAX_MUNDUR,
+    max: currentYear,
+  };
+}
+
+export function getTahunMulaiOptions(now = new Date()): number[] {
+  const { min, max } = getTahunMulaiBounds(now);
+  const options: number[] = [];
+  for (let tahun = max; tahun >= min; tahun -= 1) {
+    options.push(tahun);
+  }
+  return options;
+}
+
+export function isValidTahunMulai(value: number, now = new Date()): boolean {
+  const { min, max } = getTahunMulaiBounds(now);
+  return Number.isInteger(value) && value >= min && value <= max;
+}
+
 export type UsahaMembership = {
   id: number;
   nama: string;
   jenis: JenisUsaha;
+  tahunMulai: number;
   role: Role;
 };

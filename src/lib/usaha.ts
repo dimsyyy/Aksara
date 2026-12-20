@@ -15,6 +15,7 @@ function parseMembership(row: RowDataPacket): UsahaMembership | null {
     id: Number(row.id),
     nama: String(row.nama),
     jenis: row.jenis,
+    tahunMulai: Number(row.tahun_mulai),
     role: row.role,
   };
 }
@@ -23,7 +24,7 @@ export async function listUsahaByUser(
   userId: number,
 ): Promise<UsahaMembership[]> {
   const [rows] = await pool.query<RowDataPacket[]>(
-    `SELECT u.id, u.nama, u.jenis_usaha AS jenis, ua.role
+    `SELECT u.id, u.nama, u.jenis_usaha AS jenis, u.tahun_mulai, ua.role
      FROM usaha u
      JOIN usaha_anggota ua ON ua.usaha_id = u.id
      WHERE ua.user_id = ?
@@ -41,7 +42,7 @@ export async function getUsahaMembership(
   usahaId: number,
 ): Promise<UsahaMembership | null> {
   const [rows] = await pool.query<RowDataPacket[]>(
-    `SELECT u.id, u.nama, u.jenis_usaha AS jenis, ua.role
+    `SELECT u.id, u.nama, u.jenis_usaha AS jenis, u.tahun_mulai, ua.role
      FROM usaha u
      JOIN usaha_anggota ua ON ua.usaha_id = u.id
      WHERE u.id = ? AND ua.user_id = ?
@@ -57,6 +58,7 @@ export async function createUsahaForUser(
   userId: number,
   nama: string,
   jenis: JenisUsaha,
+  tahunMulai: number,
 ): Promise<number> {
   const connection = await pool.getConnection();
 
@@ -64,8 +66,8 @@ export async function createUsahaForUser(
     await connection.beginTransaction();
 
     const [result] = await connection.query<ResultSetHeader>(
-      "INSERT INTO usaha (nama, jenis_usaha) VALUES (?, ?)",
-      [nama, jenis],
+      "INSERT INTO usaha (nama, jenis_usaha, tahun_mulai) VALUES (?, ?, ?)",
+      [nama, jenis, tahunMulai],
     );
     const usahaId = result.insertId;
 

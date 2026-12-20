@@ -33,7 +33,7 @@ export function UsahaList({ items }: UsahaListProps) {
               <button
                 type="submit"
                 className={styles.usahaCard}
-                aria-label={`Buka ${usaha.nama}, ${JENIS_USAHA_LABELS[usaha.jenis]}, sebagai ${ROLE_LABELS[usaha.role]}`}
+                aria-label={`Buka ${usaha.nama}, ${JENIS_USAHA_LABELS[usaha.jenis]}, mulai tahun ${usaha.tahunMulai}, sebagai ${ROLE_LABELS[usaha.role]}`}
               >
                 <span className={styles.usahaAvatar} aria-hidden="true">
                   {usaha.nama.charAt(0).toUpperCase()}
@@ -41,8 +41,8 @@ export function UsahaList({ items }: UsahaListProps) {
                 <span className={styles.usahaInfo}>
                   <span className={styles.usahaName}>{usaha.nama}</span>
                   <span className={styles.usahaMeta}>
-                    {JENIS_USAHA_LABELS[usaha.jenis]} ·{" "}
-                    {ROLE_LABELS[usaha.role]}
+                    {JENIS_USAHA_LABELS[usaha.jenis]} · Mulai{" "}
+                    {usaha.tahunMulai} · {ROLE_LABELS[usaha.role]}
                   </span>
                 </span>
                 <span className={styles.usahaAction} aria-hidden="true">

@@ -7,7 +7,9 @@ import {
   getUsahaMembership,
 } from "@/lib/usaha";
 import {
+  getTahunMulaiBounds,
   isJenisUsaha,
+  isValidTahunMulai,
   type JenisUsaha,
   type UsahaMembership,
 } from "@/lib/usaha-meta";
@@ -16,6 +18,7 @@ export type UsahaFormState = {
   error?: string;
   nama?: string;
   jenis?: JenisUsaha;
+  tahunMulai?: number;
 };
 
 function readText(formData: FormData, key: string) {
@@ -33,7 +36,19 @@ export async function createUsahaAction(
   const nama = readText(formData, "nama");
   const jenisValue = formData.get("jenis_usaha");
   const jenis = isJenisUsaha(jenisValue) ? jenisValue : undefined;
-  const values: UsahaFormState = { nama: nama || undefined, jenis };
+  const tahunValue = readText(formData, "tahun_mulai");
+  const tahunMulai = /^\d{4}$/.test(tahunValue)
+    ? Number(tahunValue)
+    : undefined;
+  const validTahun =
+    tahunMulai !== undefined && isValidTahunMulai(tahunMulai)
+      ? tahunMulai
+      : undefined;
+  const values: UsahaFormState = {
+    nama: nama || undefined,
+    jenis,
+    tahunMulai: validTahun,
+  };
   const fail = (error: string): UsahaFormState => ({ ...values, error });
 
   if (nama.length < 2 || nama.length > 120) {
@@ -42,10 +57,14 @@ export async function createUsahaAction(
   if (!jenis) {
     return fail("Pilih jenis usaha terlebih dahulu.");
   }
+  if (validTahun === undefined) {
+    const { min, max } = getTahunMulaiBounds();
+    return fail(`Tahun mulai usaha harus antara ${min} dan ${max}.`);
+  }
 
   let usahaId: number;
   try {
-    usahaId = await createUsahaForUser(session.id, nama, jenis);
+    usahaId = await createUsahaForUser(session.id, nama, jenis, validTahun);
   } catch (error) {
     console.error("Gagal membuat usaha:", error);
     return fail("Terjadi kendala saat membuat usaha. Coba lagi.");
