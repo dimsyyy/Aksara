@@ -1,0 +1,22 @@
+.page {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  min-height: 100dvh;
+  background:
+    radial-gradient(
+      ellipse 60% 48% at 88% 0%,
+      oklch(77% 0.1 274 / 0.1),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 48% 42% at 4% 100%,
+      oklch(83% 0.095 62 / 0.07),
+      transparent 72%
+    ),
+    var(--color-paper);
+}
+
+.frameFallback {
+  min-height: 100dvh;
+}

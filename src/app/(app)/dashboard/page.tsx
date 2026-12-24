@@ -1,7 +1,6 @@
 import { Suspense } from "react";
-import { AppShell } from "@/components/app/AppShell";
-import { FinanceBackdrop } from "@/components/layout/FinanceBackdrop";
 import { KeuanganChart } from "@/components/dashboard/KeuanganChart";
+import { PeriodeFilter } from "@/components/dashboard/PeriodeFilter";
 import { requireActiveUsaha } from "@/lib/active-usaha";
 import { getDashboardData } from "@/lib/dashboard";
 import { formatRupiah, formatTanggalPendek } from "@/lib/format";
@@ -29,7 +28,7 @@ async function DashboardContent({
 }: {
   searchParams: DashboardSearchParams;
 }) {
-  const { session, usaha } = await requireActiveUsaha();
+  const { usaha } = await requireActiveUsaha();
   const params = await searchParams;
   const now = new Date();
   const range = resolvePeriode(params.periode, usaha.tahunMulai, now);
@@ -37,13 +36,7 @@ async function DashboardContent({
   const data = await getDashboardData(usaha.id, range);
 
   return (
-    <div className={styles.page}>
-      <FinanceBackdrop />
-      <AppShell
-        user={session}
-        usaha={{ nama: usaha.nama, role: usaha.role }}
-      >
-      <main className={styles.main}>
+    <main className={styles.main}>
         <header className={styles.heading}>
           <div className={styles.headingText}>
             <p className={styles.eyebrow}>
@@ -56,35 +49,10 @@ async function DashboardContent({
             </p>
           </div>
 
-          <form method="get" action="/dashboard" className={styles.filter}>
-            <label htmlFor="periode" className={styles.filterLabel}>
-              Periode
-            </label>
-            <div className={styles.filterRow}>
-              <select
-                id="periode"
-                name="periode"
-                className={styles.select}
-                defaultValue={range.key}
-              >
-                {periodeGroups.map((group) => (
-                  <optgroup key={group.label} label={group.label}>
-                    {group.options.map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {option.label}
-                      </option>
-                    ))}
-                  </optgroup>
-                ))}
-                {range.key === "bulan_lalu" ? (
-                  <option value="bulan_lalu">Bulan lalu</option>
-                ) : null}
-              </select>
-              <button type="submit" className={styles.filterButton}>
-                Terapkan
-              </button>
-            </div>
-          </form>
+          <PeriodeFilter
+            groups={periodeGroups}
+            currentKey={range.key}
+          />
         </header>
 
         <section className={styles.stats} aria-label="Ringkasan keuangan">
@@ -203,21 +171,15 @@ async function DashboardContent({
           </section>
         </div>
       </main>
-      </AppShell>
-    </div>
   );
 }
 
 function DashboardFallback() {
   return (
-    <div className={styles.page}>
-      <FinanceBackdrop />
-      <div className={styles.fallbackBar} aria-hidden="true" />
-      <main className={styles.main}>
-        <div className={styles.panel}>
-          <p className={styles.loading}>Memuat dashboard...</p>
-        </div>
-      </main>
-    </div>
+    <main className={styles.main}>
+      <div className={styles.panel}>
+        <p className={styles.loading}>Memuat dashboard...</p>
+      </div>
+    </main>
   );
 }

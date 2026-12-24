@@ -5,7 +5,7 @@ import {
   deleteTransaksiAction,
   type HapusTransaksiState,
 } from "@/app/actions/transaksi";
-import styles from "@/app/transaksi/transaksi.module.css";
+import styles from "@/app/(app)/transaksi/transaksi.module.css";
 
 const INITIAL_STATE: HapusTransaksiState = {};
 

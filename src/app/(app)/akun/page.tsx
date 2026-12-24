@@ -1,6 +1,4 @@
 import { Suspense } from "react";
-import { AppShell } from "@/components/app/AppShell";
-import { FinanceBackdrop } from "@/components/layout/FinanceBackdrop";
 import { requireActiveUsaha } from "@/lib/active-usaha";
 import { listAkunByUsaha } from "@/lib/akun";
 import {
@@ -22,7 +20,7 @@ export default function AkunPage() {
 }
 
 async function AkunContent() {
-  const { session, usaha } = await requireActiveUsaha();
+  const { usaha } = await requireActiveUsaha();
   const akun = await listAkunByUsaha(usaha.id);
   const groups = TIPE_AKUN.map((tipe) => ({
     tipe,
@@ -30,13 +28,7 @@ async function AkunContent() {
   })).filter((group) => group.items.length > 0);
 
   return (
-    <div className={styles.page}>
-      <FinanceBackdrop />
-      <AppShell
-        user={session}
-        usaha={{ nama: usaha.nama, role: usaha.role }}
-      >
-      <main className={styles.main}>
+    <main className={styles.main}>
         <header className={styles.heading}>
           <p className={styles.eyebrow}>
             {JENIS_USAHA_LABELS[usaha.jenis]} · Mulai {usaha.tahunMulai} ·{" "}
@@ -111,21 +103,15 @@ async function AkunContent() {
           </section>
         )}
       </main>
-      </AppShell>
-    </div>
   );
 }
 
 function AkunFallback() {
   return (
-    <div className={styles.page}>
-      <FinanceBackdrop />
-      <div className={styles.fallbackBar} aria-hidden="true" />
-      <main className={styles.main}>
-        <div className={styles.empty}>
-          <p className={styles.emptyCopy}>Memuat bagan akun...</p>
-        </div>
-      </main>
-    </div>
+    <main className={styles.main}>
+      <div className={styles.empty}>
+        <p className={styles.emptyCopy}>Memuat bagan akun...</p>
+      </div>
+    </main>
   );
 }

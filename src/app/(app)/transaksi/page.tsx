@@ -1,6 +1,4 @@
 import { Suspense } from "react";
-import { AppShell } from "@/components/app/AppShell";
-import { FinanceBackdrop } from "@/components/layout/FinanceBackdrop";
 import { DeleteTransaksiButton } from "@/components/transaksi/DeleteTransaksiButton";
 import { TransaksiForm } from "@/components/transaksi/TransaksiForm";
 import { requireActiveUsaha } from "@/lib/active-usaha";
@@ -27,19 +25,13 @@ export default function TransaksiPage() {
 }
 
 async function TransaksiContent() {
-  const { session, usaha } = await requireActiveUsaha();
+  const { usaha } = await requireActiveUsaha();
   const akun = await listAkunByUsaha(usaha.id);
   const isPemilik = usaha.role === "pemilik";
   const transaksi = isPemilik ? await listTransaksiByUsaha(usaha.id) : [];
 
   return (
-    <div className={styles.page}>
-      <FinanceBackdrop />
-      <AppShell
-        user={session}
-        usaha={{ nama: usaha.nama, role: usaha.role }}
-      >
-      <main className={styles.main}>
+    <main className={styles.main}>
         <header className={styles.heading}>
           <p className={styles.eyebrow}>
             {JENIS_USAHA_LABELS[usaha.jenis]} · Mulai {usaha.tahunMulai} ·{" "}
@@ -136,21 +128,15 @@ async function TransaksiContent() {
           </section>
         </div>
       </main>
-      </AppShell>
-    </div>
   );
 }
 
 function TransaksiFallback() {
   return (
-    <div className={styles.page}>
-      <FinanceBackdrop />
-      <div className={styles.fallbackBar} aria-hidden="true" />
-      <main className={styles.main}>
-        <div className={styles.empty}>
-          <p className={styles.emptyCopy}>Memuat transaksi...</p>
-        </div>
-      </main>
-    </div>
+    <main className={styles.main}>
+      <div className={styles.empty}>
+        <p className={styles.emptyCopy}>Memuat transaksi...</p>
+      </div>
+    </main>
   );
 }

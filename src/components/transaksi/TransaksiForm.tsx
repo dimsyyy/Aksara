@@ -10,7 +10,7 @@ import {
   JENIS_TRANSAKSI_LABELS,
   type JenisTransaksi,
 } from "@/lib/transaksi-meta";
-import styles from "@/app/transaksi/transaksi.module.css";
+import styles from "@/app/(app)/transaksi/transaksi.module.css";
 
 const INITIAL_STATE: TransaksiFormState = {};
 

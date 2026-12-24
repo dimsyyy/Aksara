@@ -1,31 +1,6 @@
 /* Hallmark · shape: app screen · genre: modern-minimal · theme: Dusk (by request) · component: bagan akun · dusk: fog/periwinkle-apricot/glass
  * axes: dark 17.5 268 / grotesk-sans Wix Madefor Display / cool 274 · posture: committed · contrast: pass · v2.0.0 */
 
-.page {
-  position: relative;
-  isolation: isolate;
-  overflow: clip;
-  min-height: 100dvh;
-  background:
-    radial-gradient(
-      ellipse 60% 48% at 88% 0%,
-      oklch(77% 0.1 274 / 0.1),
-      transparent 70%
-    ),
-    radial-gradient(
-      ellipse 48% 42% at 4% 100%,
-      oklch(83% 0.095 62 / 0.07),
-      transparent 72%
-    ),
-    var(--color-paper);
-}
-
-.fallbackBar {
-  height: 69px;
-  border-bottom: var(--rule-hair) solid var(--glass-rule-strong);
-  background: transparent;
-}
-
 .main {
   width: 100%;
   max-width: var(--container-max);
