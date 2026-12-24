@@ -2,7 +2,13 @@ import { randomBytes } from "node:crypto";
 import type { ResultSetHeader, RowDataPacket } from "mysql2/promise";
 import { pool } from "./db";
 
-export { JENIS_TRANSAKSI, JENIS_TRANSAKSI_LABELS, isJenisTransaksi } from "./transaksi-meta";
+export {
+  JENIS_TRANSAKSI,
+  JENIS_TRANSAKSI_LABELS,
+  TRANSAKSI_CONFIG,
+  getArahTransaksi,
+  isJenisTransaksi,
+} from "./transaksi-meta";
 export type { JenisTransaksi } from "./transaksi-meta";
 
 export type Transaksi = {

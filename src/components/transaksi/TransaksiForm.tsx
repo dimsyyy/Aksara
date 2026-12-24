@@ -7,40 +7,15 @@ import {
 } from "@/app/actions/transaksi";
 import type { Akun } from "@/lib/akun-meta";
 import {
+  JENIS_PENERIMAAN,
+  JENIS_PENGELUARAN,
   JENIS_TRANSAKSI_LABELS,
+  TRANSAKSI_CONFIG,
   type JenisTransaksi,
 } from "@/lib/transaksi-meta";
 import styles from "@/app/(app)/transaksi/transaksi.module.css";
 
 const INITIAL_STATE: TransaksiFormState = {};
-
-const JENIS_ORDER: JenisTransaksi[] = [
-  "penjualan_tunai",
-  "modal",
-  "pembelian_tunai",
-  "beban",
-];
-
-const JENIS_PETUNJUK: Record<JenisTransaksi, string> = {
-  penjualan_tunai: "Kas atau bank bertambah, pendapatan usaha bertambah.",
-  modal: "Kas atau bank bertambah, modal pemilik bertambah.",
-  pembelian_tunai: "Persediaan atau aset bertambah, kas atau bank berkurang.",
-  beban: "Beban bertambah, kas atau bank berkurang.",
-};
-
-const LAWAN_LABEL: Record<JenisTransaksi, string> = {
-  penjualan_tunai: "Akun pendapatan",
-  modal: "Akun modal",
-  pembelian_tunai: "Akun persediaan atau aset",
-  beban: "Akun beban",
-};
-
-function lawanSesuai(jenis: JenisTransaksi, akun: Akun) {
-  if (jenis === "penjualan_tunai") return akun.tipe === "pendapatan";
-  if (jenis === "modal") return akun.tipe === "ekuitas" && akun.saldoNormal === "kredit";
-  if (jenis === "pembelian_tunai") return akun.tipe === "aset" && !akun.isKas;
-  return akun.tipe === "beban";
-}
 
 export function TransaksiForm({
   akun,
@@ -57,8 +32,17 @@ export function TransaksiForm({
   );
   const [jenis, setJenis] = useState<JenisTransaksi>("penjualan_tunai");
   const formRef = useRef<HTMLFormElement>(null);
-  const kasAccounts = akun.filter((item) => item.isKas);
-  const lawanAccounts = akun.filter((item) => lawanSesuai(jenis, item));
+  const config = TRANSAKSI_CONFIG[jenis];
+  const utamaAccounts = akun.filter(config.utama);
+  const lawanAccounts = akun.filter(config.lawan);
+  const utamaDefault =
+    utamaAccounts.find((item) => String(item.id) === state.akunUtama)?.id ??
+    utamaAccounts[0]?.id ??
+    "";
+  const lawanDefault =
+    lawanAccounts.find((item) => String(item.id) === state.akunLawan)?.id ??
+    lawanAccounts[0]?.id ??
+    "";
 
   useEffect(() => {
     if (state.success) formRef.current?.reset();
@@ -93,13 +77,22 @@ export function TransaksiForm({
           value={jenis}
           onChange={(event) => setJenis(event.target.value as JenisTransaksi)}
         >
-          {JENIS_ORDER.map((value) => (
-            <option key={value} value={value}>
-              {JENIS_TRANSAKSI_LABELS[value]}
-            </option>
-          ))}
+          <optgroup label="Penerimaan">
+            {JENIS_PENERIMAAN.map((value) => (
+              <option key={value} value={value}>
+                {JENIS_TRANSAKSI_LABELS[value]}
+              </option>
+            ))}
+          </optgroup>
+          <optgroup label="Pengeluaran">
+            {JENIS_PENGELUARAN.map((value) => (
+              <option key={value} value={value}>
+                {JENIS_TRANSAKSI_LABELS[value]}
+              </option>
+            ))}
+          </optgroup>
         </select>
-        <p className={styles.hint}>{JENIS_PETUNJUK[jenis]}</p>
+        <p className={styles.hint}>{config.petunjuk}</p>
       </div>
 
       <div className={styles.row}>
@@ -154,17 +147,18 @@ export function TransaksiForm({
 
       <div className={styles.row}>
         <div className={styles.field}>
-          <label className={styles.label} htmlFor="trx-kas">
-            Kas atau bank
+          <label className={styles.label} htmlFor="trx-utama">
+            {config.labelUtama}
           </label>
           <select
-            id="trx-kas"
-            name="akun_kas"
+            id="trx-utama"
+            name="akun_utama"
             className={styles.input}
             required
-            defaultValue={state.akunKas ?? kasAccounts[0]?.id ?? ""}
+            key={`utama-${jenis}`}
+            defaultValue={utamaDefault}
           >
-            {kasAccounts.map((item) => (
+            {utamaAccounts.map((item) => (
               <option key={item.id} value={item.id}>
                 {item.kode} · {item.nama}
               </option>
@@ -174,15 +168,15 @@ export function TransaksiForm({
 
         <div className={styles.field}>
           <label className={styles.label} htmlFor="trx-lawan">
-            {LAWAN_LABEL[jenis]}
+            {config.labelLawan}
           </label>
           <select
             id="trx-lawan"
             name="akun_lawan"
             className={styles.input}
             required
-            defaultValue={state.akunLawan ?? lawanAccounts[0]?.id ?? ""}
-            key={jenis}
+            key={`lawan-${jenis}`}
+            defaultValue={lawanDefault}
           >
             {lawanAccounts.map((item) => (
               <option key={item.id} value={item.id}>
@@ -196,7 +190,7 @@ export function TransaksiForm({
       <button
         type="submit"
         className={styles.submit}
-        disabled={pending || kasAccounts.length === 0 || lawanAccounts.length === 0}
+        disabled={pending || utamaAccounts.length === 0 || lawanAccounts.length === 0}
         aria-busy={pending}
       >
         {pending ? "Menyimpan..." : "Simpan transaksi"}

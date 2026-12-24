@@ -56,7 +56,7 @@ async function TransaksiContent() {
                 Catat transaksi
               </h2>
               <p className={styles.panelSub}>
-                Penerimaan dan pengeluaran tunai atau bank
+                Penerimaan, pengeluaran, dan penyesuaian stok
               </p>
             </div>
             <TransaksiForm

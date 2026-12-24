@@ -4,17 +4,18 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { getUsahaMembership } from "@/lib/usaha";
+import { listAkunByUsaha } from "@/lib/akun";
 import {
   formatMulaiUsaha,
   getTanggalMulaiUsaha,
   type UsahaMembership,
 } from "@/lib/usaha-meta";
-import { listAkunByUsaha } from "@/lib/akun";
-import type { Akun } from "@/lib/akun-meta";
 import {
   createTransaksi,
   deleteTransaksi,
+  getArahTransaksi,
   isJenisTransaksi,
+  TRANSAKSI_CONFIG,
   type JenisTransaksi,
 } from "@/lib/transaksi";
 
@@ -25,7 +26,7 @@ export type TransaksiFormState = {
   tanggal?: string;
   keterangan?: string;
   nominal?: string;
-  akunKas?: string;
+  akunUtama?: string;
   akunLawan?: string;
 };
 
@@ -75,13 +76,6 @@ function toDateString(date: Date) {
   return `${year}-${month}-${day}`;
 }
 
-function lawanSesuai(jenis: JenisTransaksi, akun: Akun) {
-  if (jenis === "penjualan_tunai") return akun.tipe === "pendapatan";
-  if (jenis === "modal") return akun.tipe === "ekuitas" && akun.saldoNormal === "kredit";
-  if (jenis === "pembelian_tunai") return akun.tipe === "aset" && !akun.isKas;
-  return akun.tipe === "beban";
-}
-
 export async function createTransaksiAction(
   _previousState: TransaksiFormState,
   formData: FormData,
@@ -92,7 +86,7 @@ export async function createTransaksiAction(
   const tanggal = readText(formData, "tanggal");
   const keterangan = readText(formData, "keterangan");
   const nominalRaw = readText(formData, "nominal");
-  const akunKasRaw = readText(formData, "akun_kas");
+  const akunKasRaw = readText(formData, "akun_utama");
   const akunLawanRaw = readText(formData, "akun_lawan");
 
   const values: TransaksiFormState = {
@@ -100,7 +94,7 @@ export async function createTransaksiAction(
     tanggal: tanggal || undefined,
     keterangan: keterangan || undefined,
     nominal: nominalRaw || undefined,
-    akunKas: akunKasRaw || undefined,
+    akunUtama: akunKasRaw || undefined,
     akunLawan: akunLawanRaw || undefined,
   };
   const fail = (error: string): TransaksiFormState => ({ ...values, error });
@@ -142,27 +136,28 @@ export async function createTransaksiAction(
     return fail("Nominal harus lebih dari 0 dan tidak lebih dari 999.999.999.999.");
   }
 
-  const akunKasId = Number(akunKasRaw);
+  const akunUtamaId = Number(akunKasRaw);
   const akunLawanId = Number(akunLawanRaw);
-  if (!Number.isInteger(akunKasId) || !Number.isInteger(akunLawanId)) {
+  if (!Number.isInteger(akunUtamaId) || !Number.isInteger(akunLawanId)) {
     return fail("Akun transaksi belum dipilih.");
   }
 
   const akun = await listAkunByUsaha(usaha.id);
-  const kas = akun.find((item) => item.id === akunKasId);
+  const utama = akun.find((item) => item.id === akunUtamaId);
   const lawan = akun.find((item) => item.id === akunLawanId);
+  const config = TRANSAKSI_CONFIG[jenis];
 
-  if (!kas || !kas.isKas) {
-    return fail("Akun kas atau bank tidak tersedia.");
+  if (!utama || !config.utama(utama)) {
+    return fail("Akun utama tidak sesuai dengan jenis transaksi.");
   }
-  if (!lawan || !lawanSesuai(jenis, lawan)) {
+  if (!lawan || !config.lawan(lawan)) {
     return fail("Akun lawan tidak sesuai dengan jenis transaksi.");
   }
 
-  const debitAkunId =
-    jenis === "penjualan_tunai" || jenis === "modal" ? kas.id : lawan.id;
-  const kreditAkunId =
-    jenis === "penjualan_tunai" || jenis === "modal" ? lawan.id : kas.id;
+  const arah = getArahTransaksi(jenis, utama, lawan);
+  if (!arah) {
+    return fail("Akun lawan tidak sesuai dengan jenis transaksi.");
+  }
 
   try {
     await createTransaksi({
@@ -171,8 +166,8 @@ export async function createTransaksiAction(
       tanggal,
       keterangan,
       nominal,
-      debitAkunId,
-      kreditAkunId,
+      debitAkunId: arah.debitAkunId,
+      kreditAkunId: arah.kreditAkunId,
     });
   } catch (error) {
     console.error("Gagal menyimpan transaksi:", error);
