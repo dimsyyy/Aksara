@@ -20,3 +20,9 @@
 .frameFallback {
   min-height: 100dvh;
 }
+
+@media print {
+  .page {
+    background: #fff !important;
+  }
+}

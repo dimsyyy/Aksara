@@ -12,6 +12,7 @@ import styles from "./app-sidebar.module.css";
 const LINKS = [
   { href: "/dashboard", label: "Dashboard" },
   { href: "/transaksi", label: "Transaksi" },
+  { href: "/laporan", label: "Laporan" },
   { href: "/akun", label: "Bagan Akun" },
 ];
 
@@ -69,7 +70,9 @@ function SidebarBody({
       <nav className={styles.nav} aria-label="Navigasi usaha" ref={navRef}>
         <p className={styles.navLabel}>Menu usaha</p>
         <ul className={styles.navList}>
-          {LINKS.map((link) => {
+          {LINKS.filter(
+            (link) => link.href !== "/laporan" || usaha.role === "pemilik",
+          ).map((link) => {
             const active = pathname === link.href;
             return (
               <li key={link.href}>
@@ -178,7 +181,7 @@ export function AppSidebar({
 
   return (
     <MotionConfig reducedMotion="user">
-      <aside className={styles.sidebar}>
+      <aside className={styles.sidebar} data-print-hide>
         <SidebarBody
           user={user}
           usaha={usaha}
@@ -187,7 +190,7 @@ export function AppSidebar({
         />
       </aside>
 
-      <header className={styles.mobileBar}>
+      <header className={styles.mobileBar} data-print-hide>
         <Link className={styles.brand} href="/dashboard" aria-label="Aksara">
           <span className={styles.brandMark} aria-hidden="true">
             A
@@ -220,6 +223,7 @@ export function AppSidebar({
             key="drawer-layer"
             id="app-sidebar-drawer"
             className={styles.drawerLayer}
+            data-print-hide
             initial="closed"
             animate="open"
             exit="closed"

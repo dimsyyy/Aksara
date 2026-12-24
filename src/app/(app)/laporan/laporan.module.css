@@ -1,0 +1,374 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: Dusk (by request) · component: laporan · dusk: fog/periwinkle-apricot/glass
+ * axes: dark 17.5 268 / grotesk-sans Wix Madefor Display / cool 274 · posture: committed · contrast: pass · v2.0.0 */
+
+.main {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding: clamp(24px, 4vw, 48px) clamp(16px, 4vw, 40px)
+    clamp(40px, 6vw, 80px);
+}
+
+.heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-lg);
+  margin-bottom: var(--space-lg);
+}
+
+.eyebrow {
+  color: var(--color-accent-hi);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.title {
+  margin-top: var(--space-xs);
+  font-size: clamp(2rem, 3.2vw, 2.75rem);
+  color: var(--color-ink);
+}
+
+.lead {
+  margin-top: var(--space-sm);
+  max-width: 58ch;
+  color: var(--color-muted);
+}
+
+.actions {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.printButton {
+  min-height: 44px;
+  padding: 0 var(--space-md);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--field-bg);
+  box-shadow: var(--field-ring);
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+
+.printButton:hover {
+  background: var(--field-bg-hover);
+}
+
+.reports {
+  display: grid;
+  gap: var(--space-lg);
+}
+
+.card {
+  min-width: 0;
+  padding: clamp(20px, 2.6vw, 28px);
+  border-radius: var(--radius-card);
+  background: var(--color-paper-2);
+  box-shadow: inset 0 0 0 1px var(--color-rule), var(--shadow-card);
+}
+
+.cardHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+  padding-bottom: var(--space-sm);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+
+.cardTitle {
+  font-size: var(--text-xl);
+  letter-spacing: 0;
+  color: var(--color-ink);
+}
+
+.cardSub {
+  margin-top: 2px;
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+}
+
+.resultTag {
+  flex-shrink: 0;
+  padding: var(--space-2xs) var(--space-xs);
+  border-radius: var(--radius-pill);
+  background: var(--field-bg);
+  box-shadow: var(--field-ring);
+  color: var(--color-ink);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tableWrap {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  min-width: 480px;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.table th {
+  padding: var(--space-xs) var(--space-sm);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table td {
+  padding: var(--space-sm);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+  color: var(--color-ink-2);
+  vertical-align: top;
+}
+
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.table tfoot td {
+  border-top: var(--rule-hair) solid var(--color-rule);
+  border-bottom: 0;
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.num {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.kode {
+  color: var(--color-accent-hi);
+  font-family: var(--font-display);
+  white-space: nowrap;
+}
+
+.tanggal {
+  color: var(--color-ink-2);
+  white-space: nowrap;
+}
+
+.akun {
+  color: var(--color-ink);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.nomor {
+  display: block;
+  margin-top: 2px;
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+  font-weight: 400;
+}
+
+.muted {
+  color: var(--color-muted);
+}
+
+.groupRow td {
+  padding-top: var(--space-md);
+  color: var(--color-ink);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+.subtotalRow td {
+  color: var(--color-ink-2);
+  font-weight: 500;
+}
+
+.positif {
+  color: var(--color-accent-hi);
+}
+
+.negatif {
+  color: var(--color-accent-2);
+}
+
+.summary {
+  display: grid;
+  margin: 0 0 var(--space-md);
+}
+
+.summaryRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-sm) 0;
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+
+.summaryRow dt {
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+}
+
+.summaryRow dd {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.summaryTotal {
+  border-bottom: 0;
+}
+
+.summaryTotal dt,
+.summaryTotal dd {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.empty {
+  padding: var(--space-xl) var(--space-md);
+  border-radius: var(--radius-inner);
+  background: var(--field-bg);
+  box-shadow: var(--field-ring);
+  text-align: center;
+}
+
+.emptyTitle {
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.emptyCopy {
+  max-width: 38ch;
+  margin: var(--space-xs) auto 0;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.locked {
+  padding: clamp(24px, 3vw, 36px);
+  border-radius: var(--radius-card);
+  background: var(--color-paper-2);
+  box-shadow: inset 0 0 0 1px var(--color-rule), var(--shadow-card);
+}
+
+.lockedTitle {
+  color: var(--color-ink);
+  font-size: var(--text-xl);
+  letter-spacing: 0;
+}
+
+.lockedCopy {
+  max-width: 52ch;
+  margin-top: var(--space-xs);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+@media (max-width: 640px) {
+  .heading {
+    align-items: stretch;
+  }
+
+  .actions {
+    align-items: stretch;
+  }
+
+  .cardHeader {
+    flex-direction: column;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .printButton {
+    transition: none;
+  }
+}
+
+@media print {
+  .main {
+    max-width: none;
+    padding: 0;
+  }
+
+  .actions {
+    display: none;
+  }
+
+  .reports {
+    gap: 16px;
+  }
+
+  .card,
+  .locked {
+    break-inside: avoid;
+    background: #fff !important;
+    box-shadow: none !important;
+    border: 1px solid #b8b8b8;
+  }
+
+  .title,
+  .eyebrow,
+  .lead,
+  .cardTitle,
+  .cardSub,
+  .table th,
+  .table td,
+  .table tfoot td,
+  .kode,
+  .akun,
+  .tanggal,
+  .summaryRow dt,
+  .summaryRow dd,
+  .summaryTotal dt,
+  .summaryTotal dd,
+  .resultTag,
+  .emptyTitle,
+  .emptyCopy,
+  .lockedTitle,
+  .lockedCopy,
+  .muted,
+  .nomor,
+  .positif,
+  .negatif {
+    color: #111 !important;
+  }
+
+  .resultTag {
+    background: #fff !important;
+    box-shadow: none !important;
+    border: 1px solid #b8b8b8;
+  }
+
+  .table td,
+  .table th,
+  .table tfoot td,
+  .summaryRow {
+    border-color: #b8b8b8 !important;
+  }
+
+  .empty {
+    background: #fff !important;
+    box-shadow: none !important;
+    border: 1px solid #b8b8b8;
+  }
+}

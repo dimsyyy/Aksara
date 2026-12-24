@@ -1,3 +1,6 @@
+/* Hallmark · shape: app shell · genre: modern-minimal · theme: Dusk (by request) · component: app shell · dusk: fog/periwinkle-apricot/glass
+ * axes: dark 17.5 268 / grotesk-sans Wix Madefor Display / cool 274 · posture: committed · contrast: pass · v2.0.0 */
+
 .shell {
   min-height: 100dvh;
   padding-left: 264px;
@@ -7,5 +10,11 @@
   .shell {
     padding-left: 0;
     padding-top: 64px;
+  }
+}
+
+@media print {
+  .shell {
+    padding: 0;
   }
 }

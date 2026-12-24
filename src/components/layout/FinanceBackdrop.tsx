@@ -9,6 +9,7 @@ export function FinanceBackdrop({ tone = "app" }: FinanceBackdropProps) {
     <div
       className={`${styles.layer} ${tone === "auth" ? styles.auth : styles.app}`}
       aria-hidden="true"
+      data-print-hide
     >
       <div className={styles.photoFrame}>
         <picture>

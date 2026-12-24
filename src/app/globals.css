@@ -177,3 +177,14 @@ select:focus-visible {
     scroll-behavior: auto !important;
   }
 }
+
+@media print {
+  [data-print-hide] {
+    display: none !important;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+  }
+}

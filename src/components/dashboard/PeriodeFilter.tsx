@@ -8,9 +8,11 @@ import styles from "@/app/(app)/dashboard/dashboard.module.css";
 export function PeriodeFilter({
   groups,
   currentKey,
+  basePath = "/dashboard",
 }: {
   groups: PeriodeGroup[];
   currentKey: string;
+  basePath?: string;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -19,7 +21,7 @@ export function PeriodeFilter({
     event.preventDefault();
     const value = String(new FormData(event.currentTarget).get("periode") ?? "");
     startTransition(() => {
-      router.push(`/dashboard?periode=${encodeURIComponent(value)}`, {
+      router.push(`${basePath}?periode=${encodeURIComponent(value)}`, {
         scroll: false,
       });
     });
@@ -28,7 +30,7 @@ export function PeriodeFilter({
   return (
     <form
       method="get"
-      action="/dashboard"
+      action={basePath}
       className={styles.filter}
       onSubmit={handleSubmit}
     >

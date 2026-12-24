@@ -1,0 +1,362 @@
+import { Suspense } from "react";
+import { PeriodeFilter } from "@/components/dashboard/PeriodeFilter";
+import { PrintButton } from "@/components/laporan/PrintButton";
+import { requireActiveUsaha } from "@/lib/active-usaha";
+import { formatRupiah, formatTanggalPendek } from "@/lib/format";
+import { getLaporan } from "@/lib/laporan";
+import { getPeriodeGroups, resolvePeriode } from "@/lib/periode";
+import { ROLE_LABELS } from "@/lib/roles";
+import { JENIS_USAHA_LABELS } from "@/lib/usaha-meta";
+import styles from "./laporan.module.css";
+
+type LaporanSearchParams = Promise<{ periode?: string }>;
+
+export default function LaporanPage({
+  searchParams,
+}: {
+  searchParams: LaporanSearchParams;
+}) {
+  return (
+    <Suspense fallback={<LaporanFallback />}>
+      <LaporanContent searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function LaporanContent({
+  searchParams,
+}: {
+  searchParams: LaporanSearchParams;
+}) {
+  const { usaha } = await requireActiveUsaha();
+
+  if (usaha.role !== "pemilik") {
+    return (
+      <main className={styles.main}>
+        <header className={styles.heading}>
+          <div>
+            <p className={styles.eyebrow}>
+              {JENIS_USAHA_LABELS[usaha.jenis]} · Mulai {usaha.tahunMulai} ·{" "}
+              {ROLE_LABELS[usaha.role]}
+            </p>
+            <h1 className={styles.title}>Laporan</h1>
+          </div>
+        </header>
+        <section className={styles.locked} aria-labelledby="locked-title">
+          <h2 id="locked-title" className={styles.lockedTitle}>
+            Laporan khusus Pemilik
+          </h2>
+          <p className={styles.lockedCopy}>
+            Admin dapat mencatat transaksi, tetapi tidak dapat membuat laporan
+            keuangan. Hubungi Pemilik usaha untuk membuka laporan ini.
+          </p>
+        </section>
+      </main>
+    );
+  }
+
+  const params = await searchParams;
+  const now = new Date();
+  const range = resolvePeriode(params.periode, usaha.tahunMulai, now);
+  const periodeGroups = getPeriodeGroups(usaha.tahunMulai, now);
+  const data = await getLaporan(usaha.id, range);
+  const { neraca, labaRugi, arusKas } = data;
+  const adaLabaRugi =
+    labaRugi.pendapatan.length > 0 || labaRugi.beban.length > 0;
+
+  return (
+    <main className={styles.main}>
+      <header className={styles.heading}>
+        <div>
+          <p className={styles.eyebrow}>
+            {JENIS_USAHA_LABELS[usaha.jenis]} · Mulai {usaha.tahunMulai} ·{" "}
+            {ROLE_LABELS[usaha.role]}
+          </p>
+          <h1 className={styles.title}>Laporan</h1>
+          <p className={styles.lead}>
+            Laporan keuangan {usaha.nama} pada {range.rangeLabel}.
+          </p>
+        </div>
+        <div className={styles.actions}>
+          <PeriodeFilter
+            groups={periodeGroups}
+            currentKey={range.key}
+            basePath="/laporan"
+          />
+          <PrintButton />
+        </div>
+      </header>
+
+      <div className={styles.reports}>
+        <section className={styles.card} aria-labelledby="neraca-title">
+          <div className={styles.cardHeader}>
+            <div>
+              <h2 id="neraca-title" className={styles.cardTitle}>
+                Neraca Saldo
+              </h2>
+              <p className={styles.cardSub}>
+                Saldo debit dan kredit per akun pada {range.rangeLabel}
+              </p>
+            </div>
+          </div>
+
+          {neraca.rows.length > 0 ? (
+            <div className={styles.tableWrap}>
+              <table className={styles.table}>
+                <thead>
+                  <tr>
+                    <th scope="col">Kode</th>
+                    <th scope="col">Akun</th>
+                    <th scope="col" className={styles.num}>
+                      Debit
+                    </th>
+                    <th scope="col" className={styles.num}>
+                      Kredit
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {neraca.rows.map((row) => (
+                    <tr key={row.kode}>
+                      <td className={styles.kode}>{row.kode}</td>
+                      <td className={styles.akun}>{row.nama}</td>
+                      <td className={styles.num}>
+                        {row.debit ? (
+                          formatRupiah(row.debit)
+                        ) : (
+                          <span className={styles.muted}>-</span>
+                        )}
+                      </td>
+                      <td className={styles.num}>
+                        {row.kredit ? (
+                          formatRupiah(row.kredit)
+                        ) : (
+                          <span className={styles.muted}>-</span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <td colSpan={2}>Total</td>
+                    <td className={styles.num}>
+                      {formatRupiah(neraca.totalDebit)}
+                    </td>
+                    <td className={styles.num}>
+                      {formatRupiah(neraca.totalKredit)}
+                    </td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          ) : (
+            <div className={styles.empty}>
+              <p className={styles.emptyTitle}>Belum ada mutasi akun</p>
+              <p className={styles.emptyCopy}>
+                Catat transaksi pada periode ini agar neraca saldo terisi.
+              </p>
+            </div>
+          )}
+        </section>
+
+        <section className={styles.card} aria-labelledby="labarugi-title">
+          <div className={styles.cardHeader}>
+            <div>
+              <h2 id="labarugi-title" className={styles.cardTitle}>
+                Laba Rugi
+              </h2>
+              <p className={styles.cardSub}>
+                Pendapatan dikurangi beban pada {range.rangeLabel}
+              </p>
+            </div>
+            <span className={styles.resultTag}>
+              {labaRugi.labaRugi >= 0 ? "Laba" : "Rugi"}{" "}
+              {formatRupiah(Math.abs(labaRugi.labaRugi))}
+            </span>
+          </div>
+
+          {adaLabaRugi ? (
+            <div className={styles.tableWrap}>
+              <table className={styles.table}>
+                <thead>
+                  <tr>
+                    <th scope="col">Kode</th>
+                    <th scope="col">Akun</th>
+                    <th scope="col" className={styles.num}>
+                      Jumlah
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr className={styles.groupRow}>
+                    <td colSpan={3}>Pendapatan</td>
+                  </tr>
+                  {labaRugi.pendapatan.map((row) => (
+                    <tr key={row.kode}>
+                      <td className={styles.kode}>{row.kode}</td>
+                      <td className={styles.akun}>{row.nama}</td>
+                      <td className={styles.num}>
+                        {formatRupiah(row.jumlah)}
+                      </td>
+                    </tr>
+                  ))}
+                  <tr className={styles.subtotalRow}>
+                    <td colSpan={2}>Total Pendapatan</td>
+                    <td className={styles.num}>
+                      {formatRupiah(labaRugi.totalPendapatan)}
+                    </td>
+                  </tr>
+
+                  <tr className={styles.groupRow}>
+                    <td colSpan={3}>Beban</td>
+                  </tr>
+                  {labaRugi.beban.map((row) => (
+                    <tr key={row.kode}>
+                      <td className={styles.kode}>{row.kode}</td>
+                      <td className={styles.akun}>{row.nama}</td>
+                      <td className={styles.num}>
+                        {formatRupiah(row.jumlah)}
+                      </td>
+                    </tr>
+                  ))}
+                  <tr className={styles.subtotalRow}>
+                    <td colSpan={2}>Total Beban</td>
+                    <td className={styles.num}>
+                      {formatRupiah(labaRugi.totalBeban)}
+                    </td>
+                  </tr>
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <td colSpan={2}>
+                      {labaRugi.labaRugi >= 0 ? "Laba" : "Rugi"}
+                    </td>
+                    <td
+                      className={`${styles.num} ${
+                        labaRugi.labaRugi >= 0
+                          ? styles.positif
+                          : styles.negatif
+                      }`}
+                    >
+                      {formatRupiah(Math.abs(labaRugi.labaRugi))}
+                    </td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          ) : (
+            <div className={styles.empty}>
+              <p className={styles.emptyTitle}>Belum ada pendapatan atau beban</p>
+              <p className={styles.emptyCopy}>
+                Catat penjualan, modal, pembelian, atau beban pada periode ini.
+              </p>
+            </div>
+          )}
+        </section>
+
+        <section className={styles.card} aria-labelledby="aruskas-title">
+          <div className={styles.cardHeader}>
+            <div>
+              <h2 id="aruskas-title" className={styles.cardTitle}>
+                Arus Kas
+              </h2>
+              <p className={styles.cardSub}>
+                Penerimaan dan pengeluaran kas atau bank pada {range.rangeLabel}
+              </p>
+            </div>
+            <span className={styles.resultTag}>
+              Saldo {formatRupiah(arusKas.kasAkhir)}
+            </span>
+          </div>
+
+          <dl className={styles.summary}>
+            <div className={styles.summaryRow}>
+              <dt>Kas awal periode</dt>
+              <dd>{formatRupiah(arusKas.kasAwal)}</dd>
+            </div>
+            <div className={styles.summaryRow}>
+              <dt>Penerimaan kas</dt>
+              <dd className={styles.positif}>
+                + {formatRupiah(arusKas.masuk)}
+              </dd>
+            </div>
+            <div className={styles.summaryRow}>
+              <dt>Pengeluaran kas</dt>
+              <dd className={styles.negatif}>
+                − {formatRupiah(arusKas.keluar)}
+              </dd>
+            </div>
+            <div className={`${styles.summaryRow} ${styles.summaryTotal}`}>
+              <dt>Kas akhir periode</dt>
+              <dd>{formatRupiah(arusKas.kasAkhir)}</dd>
+            </div>
+          </dl>
+
+          {arusKas.movements.length > 0 ? (
+            <div className={styles.tableWrap}>
+              <table className={styles.table}>
+                <thead>
+                  <tr>
+                    <th scope="col">Tanggal</th>
+                    <th scope="col">Keterangan</th>
+                    <th scope="col" className={styles.num}>
+                      Masuk
+                    </th>
+                    <th scope="col" className={styles.num}>
+                      Keluar
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {arusKas.movements.map((item) => (
+                    <tr key={item.id}>
+                      <td className={styles.tanggal}>
+                        {formatTanggalPendek(item.tanggal)}
+                      </td>
+                      <td className={styles.akun}>
+                        {item.keterangan}
+                        <span className={styles.nomor}>{item.nomor}</span>
+                      </td>
+                      <td className={styles.num}>
+                        {item.masuk ? (
+                          formatRupiah(item.masuk)
+                        ) : (
+                          <span className={styles.muted}>-</span>
+                        )}
+                      </td>
+                      <td className={styles.num}>
+                        {item.keluar ? (
+                          formatRupiah(item.keluar)
+                        ) : (
+                          <span className={styles.muted}>-</span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div className={styles.empty}>
+              <p className={styles.emptyTitle}>Belum ada pergerakan kas</p>
+              <p className={styles.emptyCopy}>
+                Transaksi yang melibatkan kas atau bank akan muncul di sini.
+              </p>
+            </div>
+          )}
+        </section>
+      </div>
+    </main>
+  );
+}
+
+function LaporanFallback() {
+  return (
+    <main className={styles.main}>
+      <div className={styles.empty}>
+        <p className={styles.emptyCopy}>Memuat laporan...</p>
+      </div>
+    </main>
+  );
+}
