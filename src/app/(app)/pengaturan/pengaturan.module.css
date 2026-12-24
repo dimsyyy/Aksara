@@ -74,7 +74,7 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-sm);
-  padding: var(--space-md) clamp(20px, 2.6vw, 28px);
+  padding: clamp(20px, 2.6vw, 28px) clamp(24px, 3.2vw, 36px);
   border-bottom: var(--rule-hair) solid var(--color-rule);
 }
 
@@ -91,7 +91,7 @@
 }
 
 .cardBody {
-  padding: clamp(20px, 2.6vw, 28px);
+  padding: clamp(24px, 3.2vw, 36px);
 }
 
 .count {

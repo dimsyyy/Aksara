@@ -1,0 +1,450 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: Dusk (by request) · component: data · dusk: fog/periwinkle-apricot/glass
+ * axes: dark 17.5 268 / grotesk-sans Wix Madefor Display / cool 274 · posture: committed · contrast: pass · v2.0.0 */
+
+.main {
+  width: 100%;
+  max-width: 1040px;
+  margin-inline: auto;
+  padding: clamp(24px, 4vw, 48px) clamp(16px, 4vw, 40px)
+    clamp(40px, 6vw, 80px);
+}
+
+.heading {
+  max-width: 680px;
+  margin-bottom: var(--space-lg);
+}
+
+.eyebrow {
+  color: var(--color-accent-hi);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.title {
+  margin-top: var(--space-xs);
+  font-size: clamp(2rem, 3.2vw, 2.75rem);
+  color: var(--color-ink);
+}
+
+.lead {
+  margin-top: var(--space-sm);
+  max-width: 60ch;
+  color: var(--color-muted);
+}
+
+.tabs {
+  display: inline-flex;
+  max-width: 100%;
+  margin-bottom: var(--space-lg);
+  padding: var(--space-2xs);
+  border-radius: var(--radius-pill);
+  background: var(--color-paper-2);
+  box-shadow: inset 0 0 0 1px var(--color-rule);
+  gap: var(--space-2xs);
+  overflow-x: auto;
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0 var(--space-md);
+  border-radius: var(--radius-pill);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+
+.tab:hover {
+  color: var(--color-ink);
+}
+
+.tab[aria-current="page"] {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+
+.card {
+  min-width: 0;
+  border-radius: var(--radius-card);
+  background: var(--color-paper-2);
+  box-shadow: inset 0 0 0 1px var(--color-rule), var(--shadow-card);
+  overflow: hidden;
+}
+
+.cardHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: clamp(20px, 2.6vw, 28px) clamp(24px, 3.2vw, 36px);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+
+.cardTitle {
+  font-size: var(--text-xl);
+  letter-spacing: 0;
+  color: var(--color-ink);
+}
+
+.cardCopy {
+  margin-top: 2px;
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+}
+
+.cardBody {
+  padding: clamp(24px, 3.2vw, 36px);
+}
+
+.count {
+  flex-shrink: 0;
+  padding: 2px var(--space-xs);
+  border-radius: var(--radius-pill);
+  background: var(--field-bg);
+  box-shadow: var(--field-ring);
+  color: var(--color-ink-2);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.list {
+  display: grid;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-md) 0;
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+
+.item:first-child {
+  padding-top: 0;
+}
+
+.item:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.itemEditing {
+  display: block;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-pill);
+  background: var(--success-bg);
+  color: var(--color-accent-hi);
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.itemMain {
+  min-width: 0;
+}
+
+.itemName {
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.itemMeta {
+  margin-top: 2px;
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.itemActions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.editButton,
+.deleteButton {
+  min-height: 44px;
+  padding: 0 var(--space-sm);
+  border: 0;
+  border-radius: var(--radius-inner);
+  background: var(--field-bg);
+  box-shadow: var(--field-ring);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+
+.editButton {
+  color: var(--color-ink);
+}
+
+.editButton:hover {
+  background: var(--field-bg-hover);
+}
+
+.deleteButton {
+  color: var(--color-accent-2);
+}
+
+.deleteButton:hover:not(:disabled) {
+  background: var(--error-bg);
+  color: var(--color-ink);
+}
+
+.deleteButton:disabled {
+  opacity: 0.65;
+  cursor: progress;
+}
+
+.deleteForm {
+  display: grid;
+  justify-items: end;
+  gap: var(--space-2xs);
+}
+
+.rowError {
+  max-width: 24ch;
+  color: var(--color-accent-2);
+  font-size: var(--text-xs);
+  text-align: right;
+}
+
+.empty {
+  padding: var(--space-xl) var(--space-md);
+  border-radius: var(--radius-inner);
+  background: var(--field-bg);
+  box-shadow: var(--field-ring);
+  text-align: center;
+}
+
+.emptyTitle {
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.emptyCopy {
+  max-width: 38ch;
+  margin: var(--space-xs) auto 0;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.addBox {
+  display: grid;
+  gap: var(--space-sm);
+  margin-top: var(--space-lg);
+  padding-top: var(--space-lg);
+  border-top: var(--rule-hair) solid var(--color-rule);
+}
+
+.addTitle {
+  font-size: var(--text-lg);
+  letter-spacing: 0;
+  color: var(--color-ink);
+}
+
+.addCopy {
+  max-width: 68ch;
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+}
+
+.note {
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+}
+
+.form {
+  display: grid;
+  gap: var(--space-md);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+
+.field {
+  display: grid;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+
+.label {
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 var(--space-md);
+  border: 0;
+  border-radius: var(--radius-inner);
+  background: var(--field-bg);
+  color: var(--color-ink);
+  box-shadow: var(--field-ring);
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.input::placeholder {
+  color: var(--color-muted);
+}
+
+.input:hover {
+  background: var(--field-bg-hover);
+}
+
+.input:focus-visible {
+  background: var(--field-bg-hover);
+  box-shadow: var(--field-ring), var(--focus-ring);
+}
+
+.error,
+.success {
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-inner);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+
+.error {
+  color: var(--color-accent-2);
+  background: var(--error-bg);
+  box-shadow: inset 0 0 0 1px var(--field-ring-error);
+}
+
+.success {
+  color: var(--color-accent-hi);
+  background: var(--success-bg);
+  box-shadow: inset 0 0 0 1px var(--glass-rule-strong);
+}
+
+.formActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.primaryButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 var(--space-lg);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  box-shadow: var(--accent-edge);
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.primaryButton:hover:not(:disabled) {
+  background: var(--color-accent-hi);
+}
+
+.primaryButton:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.primaryButton:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.ghostButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 var(--space-lg);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--field-bg);
+  box-shadow: var(--field-ring);
+  color: var(--color-ink);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.ghostButton:hover:not(:disabled) {
+  background: var(--field-bg-hover);
+}
+
+.ghostButton:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+@media (max-width: 640px) {
+  .cardHeader {
+    flex-direction: column;
+  }
+
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .item {
+    grid-template-columns: 40px minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .itemActions {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .deleteForm {
+    justify-items: start;
+  }
+
+  .rowError {
+    text-align: left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab,
+  .input,
+  .editButton,
+  .deleteButton,
+  .primaryButton,
+  .ghostButton {
+    transition: none;
+  }
+}

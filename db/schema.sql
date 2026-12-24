@@ -33,6 +33,20 @@ CREATE TABLE usaha_anggota (
   CONSTRAINT fk_usaha_anggota_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE kontak (
+  id int unsigned NOT NULL AUTO_INCREMENT,
+  usaha_id int unsigned NOT NULL,
+  jenis enum('pelanggan','supplier') NOT NULL,
+  nama varchar(120) NOT NULL,
+  telepon varchar(30) DEFAULT NULL,
+  alamat varchar(255) DEFAULT NULL,
+  created_at timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_kontak_usaha_jenis (usaha_id, jenis, nama),
+  CONSTRAINT fk_kontak_usaha FOREIGN KEY (usaha_id) REFERENCES usaha (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE akun (
   id int unsigned NOT NULL AUTO_INCREMENT,
   usaha_id int unsigned NOT NULL,

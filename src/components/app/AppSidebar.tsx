@@ -12,6 +12,7 @@ import styles from "./app-sidebar.module.css";
 const LINKS = [
   { href: "/dashboard", label: "Dashboard" },
   { href: "/transaksi", label: "Transaksi" },
+  { href: "/data", label: "Data" },
   { href: "/laporan", label: "Laporan" },
   { href: "/akun", label: "Bagan Akun" },
   { href: "/pengaturan", label: "Pengaturan" },
