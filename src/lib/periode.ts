@@ -145,6 +145,7 @@ function parsePeriode(
 export function resolvePeriode(
   value: unknown,
   tahunMulai: number,
+  bulanMulai: number,
   now = new Date(),
 ): PeriodeRange {
   const today = startOfDay(now);
@@ -179,7 +180,12 @@ export function resolvePeriode(
     key = `${bulan}_bulan`;
   } else if (parsed.kind === "tahun") {
     const { tahun } = parsed;
-    start = new Date(tahun, 0, 1);
+    const startYear = Math.min(tahunMulai, currentYear);
+    start = new Date(
+      tahun,
+      tahun === startYear ? bulanMulai - 1 : 0,
+      1,
+    );
     if (tahun < currentYear) {
       end = new Date(tahun, 11, 31);
     }

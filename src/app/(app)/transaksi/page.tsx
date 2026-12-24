@@ -6,7 +6,11 @@ import { listAkunByUsaha } from "@/lib/akun";
 import { formatRupiah, formatTanggalPendek } from "@/lib/format";
 import { ROLE_LABELS } from "@/lib/roles";
 import { listTransaksiByUsaha } from "@/lib/transaksi";
-import { JENIS_USAHA_LABELS } from "@/lib/usaha-meta";
+import {
+  formatMulaiUsaha,
+  getTanggalMulaiUsaha,
+  JENIS_USAHA_LABELS,
+} from "@/lib/usaha-meta";
 import styles from "./transaksi.module.css";
 
 function toDateString(date: Date) {
@@ -34,7 +38,8 @@ async function TransaksiContent() {
     <main className={styles.main}>
         <header className={styles.heading}>
           <p className={styles.eyebrow}>
-            {JENIS_USAHA_LABELS[usaha.jenis]} · Mulai {usaha.tahunMulai} ·{" "}
+            {JENIS_USAHA_LABELS[usaha.jenis]} · Mulai{" "}
+            {formatMulaiUsaha(usaha.tahunMulai, usaha.bulanMulai)} ·{" "}
             {ROLE_LABELS[usaha.role]}
           </p>
           <h1 className={styles.title}>Transaksi</h1>
@@ -57,7 +62,10 @@ async function TransaksiContent() {
             <TransaksiForm
               akun={akun}
               today={toDateString(new Date())}
-              tahunMulai={usaha.tahunMulai}
+              tanggalMulai={getTanggalMulaiUsaha(
+                usaha.tahunMulai,
+                usaha.bulanMulai,
+              )}
             />
           </section>
 

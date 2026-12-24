@@ -16,6 +16,7 @@ CREATE TABLE usaha (
   nama varchar(120) NOT NULL,
   jenis_usaha enum('perdagangan','pertanian','perorangan') NOT NULL,
   tahun_mulai smallint unsigned NOT NULL,
+  bulan_mulai tinyint unsigned NOT NULL DEFAULT 1,
   created_at timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),

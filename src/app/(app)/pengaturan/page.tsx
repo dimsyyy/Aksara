@@ -7,6 +7,7 @@ import { formatTanggalPendek } from "@/lib/format";
 import { ROLE_LABELS } from "@/lib/roles";
 import { listAnggotaUsaha } from "@/lib/usaha";
 import {
+  formatMulaiUsaha,
   getTahunMulaiOptions,
   JENIS_USAHA_LABELS,
 } from "@/lib/usaha-meta";
@@ -32,7 +33,8 @@ async function PengaturanContent() {
       <header className={styles.heading}>
         <div>
           <p className={styles.eyebrow}>
-            {JENIS_USAHA_LABELS[usaha.jenis]} · Mulai {usaha.tahunMulai} ·{" "}
+            {JENIS_USAHA_LABELS[usaha.jenis]} · Mulai{" "}
+            {formatMulaiUsaha(usaha.tahunMulai, usaha.bulanMulai)} ·{" "}
             {ROLE_LABELS[usaha.role]}
           </p>
           <h1 className={styles.title}>Pengaturan</h1>
@@ -63,6 +65,7 @@ async function PengaturanContent() {
               nama={usaha.nama}
               jenis={usaha.jenis}
               tahunMulai={usaha.tahunMulai}
+              bulanMulai={usaha.bulanMulai}
               tahunOptions={tahunOptions}
               canEdit={usaha.role === "pemilik"}
             />

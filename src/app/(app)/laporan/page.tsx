@@ -8,7 +8,7 @@ import { formatRupiah, formatTanggalPendek } from "@/lib/format";
 import { getLaporan } from "@/lib/laporan";
 import { getPeriodeGroups, resolvePeriode } from "@/lib/periode";
 import { ROLE_LABELS } from "@/lib/roles";
-import { JENIS_USAHA_LABELS } from "@/lib/usaha-meta";
+import { formatMulaiUsaha, JENIS_USAHA_LABELS } from "@/lib/usaha-meta";
 import styles from "./laporan.module.css";
 
 const JENIS_LAPORAN = [
@@ -63,7 +63,8 @@ async function LaporanContent({
         <header className={styles.heading}>
           <div>
             <p className={styles.eyebrow}>
-              {JENIS_USAHA_LABELS[usaha.jenis]} · Mulai {usaha.tahunMulai} ·{" "}
+              {JENIS_USAHA_LABELS[usaha.jenis]} · Mulai{" "}
+              {formatMulaiUsaha(usaha.tahunMulai, usaha.bulanMulai)} ·{" "}
               {ROLE_LABELS[usaha.role]}
             </p>
             <h1 className={styles.title}>Laporan</h1>
@@ -87,7 +88,12 @@ async function LaporanContent({
   const laporanAktif =
     JENIS_LAPORAN.find((item) => item.key === jenis) ?? JENIS_LAPORAN[0];
   const now = new Date();
-  const range = resolvePeriode(params.periode, usaha.tahunMulai, now);
+  const range = resolvePeriode(
+    params.periode,
+    usaha.tahunMulai,
+    usaha.bulanMulai,
+    now,
+  );
   const periodeGroups = getPeriodeGroups(usaha.tahunMulai, now);
   const data = await getLaporan(usaha.id, range);
   const { neraca, labaRugi, arusKas } = data;
@@ -99,7 +105,8 @@ async function LaporanContent({
       <header className={styles.heading}>
         <div>
           <p className={styles.eyebrow}>
-            {JENIS_USAHA_LABELS[usaha.jenis]} · Mulai {usaha.tahunMulai} ·{" "}
+            {JENIS_USAHA_LABELS[usaha.jenis]} · Mulai{" "}
+            {formatMulaiUsaha(usaha.tahunMulai, usaha.bulanMulai)} ·{" "}
             {ROLE_LABELS[usaha.role]}
           </p>
           <h1 className={styles.title}>Laporan</h1>

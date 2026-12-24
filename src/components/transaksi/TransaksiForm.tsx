@@ -45,11 +45,11 @@ function lawanSesuai(jenis: JenisTransaksi, akun: Akun) {
 export function TransaksiForm({
   akun,
   today,
-  tahunMulai,
+  tanggalMulai,
 }: {
   akun: Akun[];
   today: string;
-  tahunMulai: number;
+  tanggalMulai: string;
 }) {
   const [state, formAction, pending] = useActionState(
     createTransaksiAction,
@@ -113,7 +113,7 @@ export function TransaksiForm({
             type="date"
             className={styles.input}
             required
-            min={`${tahunMulai}-01-01`}
+            min={tanggalMulai}
             max={today}
             defaultValue={state.tanggal ?? today}
           />

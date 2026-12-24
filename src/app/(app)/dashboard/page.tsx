@@ -6,7 +6,7 @@ import { getDashboardData } from "@/lib/dashboard";
 import { formatRupiah, formatTanggalPendek } from "@/lib/format";
 import { getPeriodeGroups, resolvePeriode } from "@/lib/periode";
 import { ROLE_LABELS } from "@/lib/roles";
-import { JENIS_USAHA_LABELS } from "@/lib/usaha-meta";
+import { formatMulaiUsaha, JENIS_USAHA_LABELS } from "@/lib/usaha-meta";
 import styles from "./dashboard.module.css";
 
 type DashboardSearchParams = Promise<{ periode?: string }>;
@@ -31,7 +31,12 @@ async function DashboardContent({
   const { usaha } = await requireActiveUsaha();
   const params = await searchParams;
   const now = new Date();
-  const range = resolvePeriode(params.periode, usaha.tahunMulai, now);
+  const range = resolvePeriode(
+    params.periode,
+    usaha.tahunMulai,
+    usaha.bulanMulai,
+    now,
+  );
   const periodeGroups = getPeriodeGroups(usaha.tahunMulai, now);
   const data = await getDashboardData(usaha.id, range);
 
@@ -40,7 +45,8 @@ async function DashboardContent({
         <header className={styles.heading}>
           <div className={styles.headingText}>
             <p className={styles.eyebrow}>
-              {JENIS_USAHA_LABELS[usaha.jenis]} · Mulai {usaha.tahunMulai} ·{" "}
+              {JENIS_USAHA_LABELS[usaha.jenis]} · Mulai{" "}
+              {formatMulaiUsaha(usaha.tahunMulai, usaha.bulanMulai)} ·{" "}
               {ROLE_LABELS[usaha.role]}
             </p>
             <h1 className={styles.title}>Dashboard</h1>

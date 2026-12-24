@@ -4,7 +4,10 @@ import { MotionConfig, motion } from "motion/react";
 import { useActionState, useState } from "react";
 import { createUsahaAction, type UsahaFormState } from "@/app/actions/usaha";
 import { useReveal } from "@/hooks/useReveal";
-import type { JenisUsaha } from "@/lib/usaha-meta";
+import {
+  NAMA_BULAN,
+  type JenisUsaha,
+} from "@/lib/usaha-meta";
 import styles from "./usaha-ui.module.css";
 
 const JENIS_OPTIONS: Array<{
@@ -49,6 +52,9 @@ export function CreateUsahaForm({
   const [choice, setChoice] = useState<JenisUsaha | null>(null);
   const [tahun, setTahun] = useState<number>(
     state.tahunMulai ?? tahunOptions[0] ?? new Date().getFullYear(),
+  );
+  const [bulan, setBulan] = useState<number>(
+    state.bulanMulai ?? new Date().getMonth() + 1,
   );
   const jenis = choice ?? state.jenis ?? "perdagangan";
   const revealRef = useReveal<HTMLFormElement>();
@@ -110,6 +116,29 @@ export function CreateUsahaForm({
         <p className={styles.fieldHint}>
           Pilih bebas mulai tahun ini ({tahunTerbaru}) sampai 5 tahun ke
           belakang ({tahunTerlama}).
+        </p>
+      </div>
+
+      <div className={styles.field} data-reveal>
+        <label className={styles.label} htmlFor="usaha-bulan-mulai">
+          Bulan mulai usaha
+        </label>
+        <select
+          id="usaha-bulan-mulai"
+          name="bulan_mulai"
+          className={styles.input}
+          value={bulan}
+          onChange={(event) => setBulan(Number(event.target.value))}
+        >
+          {NAMA_BULAN.map((nama, index) => (
+            <option key={nama} value={index + 1}>
+              {nama}
+            </option>
+          ))}
+        </select>
+        <p className={styles.fieldHint}>
+          Pencatatan transaksi dimulai dari bulan ini. Saldo awal dicatat
+          sehari sebelum periode awal dimulai.
         </p>
       </div>
 

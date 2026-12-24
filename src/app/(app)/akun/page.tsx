@@ -8,7 +8,7 @@ import {
   TIPE_AKUN_LABELS,
 } from "@/lib/akun-meta";
 import { ROLE_LABELS } from "@/lib/roles";
-import { JENIS_USAHA_LABELS } from "@/lib/usaha-meta";
+import { formatMulaiUsaha, JENIS_USAHA_LABELS } from "@/lib/usaha-meta";
 import styles from "./akun.module.css";
 
 export default function AkunPage() {
@@ -31,7 +31,8 @@ async function AkunContent() {
     <main className={styles.main}>
         <header className={styles.heading}>
           <p className={styles.eyebrow}>
-            {JENIS_USAHA_LABELS[usaha.jenis]} · Mulai {usaha.tahunMulai} ·{" "}
+            {JENIS_USAHA_LABELS[usaha.jenis]} · Mulai{" "}
+            {formatMulaiUsaha(usaha.tahunMulai, usaha.bulanMulai)} ·{" "}
             {ROLE_LABELS[usaha.role]}
           </p>
           <h1 className={styles.title}>Bagan Akun</h1>

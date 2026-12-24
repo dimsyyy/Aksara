@@ -4,6 +4,7 @@ import { MotionConfig, motion } from "motion/react";
 import { selectUsahaAction } from "@/app/actions/usaha";
 import { ROLE_LABELS } from "@/lib/roles";
 import {
+  formatMulaiUsaha,
   JENIS_USAHA_LABELS,
   type UsahaMembership,
 } from "@/lib/usaha-meta";
@@ -33,7 +34,7 @@ export function UsahaList({ items }: UsahaListProps) {
               <button
                 type="submit"
                 className={styles.usahaCard}
-                aria-label={`Buka ${usaha.nama}, ${JENIS_USAHA_LABELS[usaha.jenis]}, mulai tahun ${usaha.tahunMulai}, sebagai ${ROLE_LABELS[usaha.role]}`}
+                aria-label={`Buka ${usaha.nama}, ${JENIS_USAHA_LABELS[usaha.jenis]}, mulai ${formatMulaiUsaha(usaha.tahunMulai, usaha.bulanMulai)}, sebagai ${ROLE_LABELS[usaha.role]}`}
               >
                 <span className={styles.usahaAvatar} aria-hidden="true">
                   {usaha.nama.charAt(0).toUpperCase()}
@@ -42,7 +43,8 @@ export function UsahaList({ items }: UsahaListProps) {
                   <span className={styles.usahaName}>{usaha.nama}</span>
                   <span className={styles.usahaMeta}>
                     {JENIS_USAHA_LABELS[usaha.jenis]} · Mulai{" "}
-                    {usaha.tahunMulai} · {ROLE_LABELS[usaha.role]}
+                    {formatMulaiUsaha(usaha.tahunMulai, usaha.bulanMulai)} ·{" "}
+                    {ROLE_LABELS[usaha.role]}
                   </span>
                 </span>
                 <span className={styles.usahaAction} aria-hidden="true">

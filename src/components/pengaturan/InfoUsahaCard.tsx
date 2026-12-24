@@ -6,8 +6,10 @@ import {
   type InfoUsahaState,
 } from "@/app/actions/pengaturan";
 import {
+  formatMulaiUsaha,
   JENIS_USAHA,
   JENIS_USAHA_LABELS,
+  NAMA_BULAN,
   type JenisUsaha,
 } from "@/lib/usaha-meta";
 import styles from "@/app/(app)/pengaturan/pengaturan.module.css";
@@ -18,12 +20,14 @@ export function InfoUsahaCard({
   nama,
   jenis,
   tahunMulai,
+  bulanMulai,
   tahunOptions,
   canEdit,
 }: {
   nama: string;
   jenis: JenisUsaha;
   tahunMulai: number;
+  bulanMulai: number;
   tahunOptions: number[];
   canEdit: boolean;
 }) {
@@ -55,8 +59,8 @@ export function InfoUsahaCard({
             <dd>{JENIS_USAHA_LABELS[jenis]}</dd>
           </div>
           <div className={styles.infoItem}>
-            <dt>Tahun mulai</dt>
-            <dd>{tahunMulai}</dd>
+            <dt>Periode awal</dt>
+            <dd>{formatMulaiUsaha(tahunMulai, bulanMulai)}</dd>
           </div>
         </dl>
         {canEdit ? (
@@ -101,25 +105,25 @@ export function InfoUsahaCard({
         />
       </div>
 
-      <div className={styles.row}>
-        <div className={styles.field}>
-          <label className={styles.label} htmlFor="usaha-jenis">
-            Jenis usaha
-          </label>
-          <select
-            id="usaha-jenis"
-            name="jenis_usaha"
-            className={styles.input}
-            defaultValue={state.jenis ?? jenis}
-          >
-            {JENIS_USAHA.map((value) => (
-              <option key={value} value={value}>
-                {JENIS_USAHA_LABELS[value]}
-              </option>
-            ))}
-          </select>
-        </div>
+      <div className={styles.field}>
+        <label className={styles.label} htmlFor="usaha-jenis">
+          Jenis usaha
+        </label>
+        <select
+          id="usaha-jenis"
+          name="jenis_usaha"
+          className={styles.input}
+          defaultValue={state.jenis ?? jenis}
+        >
+          {JENIS_USAHA.map((value) => (
+            <option key={value} value={value}>
+              {JENIS_USAHA_LABELS[value]}
+            </option>
+          ))}
+        </select>
+      </div>
 
+      <div className={styles.row}>
         <div className={styles.field}>
           <label className={styles.label} htmlFor="usaha-tahun">
             Tahun mulai
@@ -133,6 +137,24 @@ export function InfoUsahaCard({
             {tahunOptions.map((tahun) => (
               <option key={tahun} value={tahun}>
                 {tahun}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className={styles.field}>
+          <label className={styles.label} htmlFor="usaha-bulan">
+            Bulan mulai
+          </label>
+          <select
+            id="usaha-bulan"
+            name="bulan_mulai"
+            className={styles.input}
+            defaultValue={String(state.bulanMulai ?? bulanMulai)}
+          >
+            {NAMA_BULAN.map((nama, index) => (
+              <option key={nama} value={index + 1}>
+                {nama}
               </option>
             ))}
           </select>

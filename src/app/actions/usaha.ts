@@ -9,6 +9,8 @@ import {
 import {
   getTahunMulaiBounds,
   isJenisUsaha,
+  isValidBulanMulai,
+  isValidPeriodeMulai,
   isValidTahunMulai,
   type JenisUsaha,
   type UsahaMembership,
@@ -19,6 +21,7 @@ export type UsahaFormState = {
   nama?: string;
   jenis?: JenisUsaha;
   tahunMulai?: number;
+  bulanMulai?: number;
 };
 
 function readText(formData: FormData, key: string) {
@@ -44,10 +47,19 @@ export async function createUsahaAction(
     tahunMulai !== undefined && isValidTahunMulai(tahunMulai)
       ? tahunMulai
       : undefined;
+  const bulanValue = readText(formData, "bulan_mulai");
+  const bulanMulai = /^\d{1,2}$/.test(bulanValue)
+    ? Number(bulanValue)
+    : undefined;
+  const validBulan =
+    bulanMulai !== undefined && isValidBulanMulai(bulanMulai)
+      ? bulanMulai
+      : undefined;
   const values: UsahaFormState = {
     nama: nama || undefined,
     jenis,
     tahunMulai: validTahun,
+    bulanMulai: validBulan,
   };
   const fail = (error: string): UsahaFormState => ({ ...values, error });
 
@@ -61,10 +73,22 @@ export async function createUsahaAction(
     const { min, max } = getTahunMulaiBounds();
     return fail(`Tahun mulai usaha harus antara ${min} dan ${max}.`);
   }
+  if (validBulan === undefined) {
+    return fail("Bulan mulai usaha tidak valid.");
+  }
+  if (!isValidPeriodeMulai(validTahun, validBulan)) {
+    return fail("Periode awal usaha tidak boleh melewati bulan ini.");
+  }
 
   let usahaId: number;
   try {
-    usahaId = await createUsahaForUser(session.id, nama, jenis, validTahun);
+    usahaId = await createUsahaForUser(
+      session.id,
+      nama,
+      jenis,
+      validTahun,
+      validBulan,
+    );
   } catch (error) {
     console.error("Gagal membuat usaha:", error);
     return fail("Terjadi kendala saat membuat usaha. Coba lagi.");

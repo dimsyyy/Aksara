@@ -24,6 +24,7 @@ function parseMembership(row: RowDataPacket): UsahaMembership | null {
     nama: String(row.nama),
     jenis: row.jenis,
     tahunMulai: Number(row.tahun_mulai),
+    bulanMulai: Number(row.bulan_mulai ?? 1),
     role: row.role,
   };
 }
@@ -32,7 +33,7 @@ export async function listUsahaByUser(
   userId: number,
 ): Promise<UsahaMembership[]> {
   const [rows] = await pool.query<RowDataPacket[]>(
-    `SELECT u.id, u.nama, u.jenis_usaha AS jenis, u.tahun_mulai, ua.role
+    `SELECT u.id, u.nama, u.jenis_usaha AS jenis, u.tahun_mulai, u.bulan_mulai, ua.role
      FROM usaha u
      JOIN usaha_anggota ua ON ua.usaha_id = u.id
      WHERE ua.user_id = ?
@@ -50,7 +51,7 @@ export async function getUsahaMembership(
   usahaId: number,
 ): Promise<UsahaMembership | null> {
   const [rows] = await pool.query<RowDataPacket[]>(
-    `SELECT u.id, u.nama, u.jenis_usaha AS jenis, u.tahun_mulai, ua.role
+    `SELECT u.id, u.nama, u.jenis_usaha AS jenis, u.tahun_mulai, u.bulan_mulai, ua.role
      FROM usaha u
      JOIN usaha_anggota ua ON ua.usaha_id = u.id
      WHERE u.id = ? AND ua.user_id = ?
@@ -89,10 +90,11 @@ export async function updateInfoUsaha(
   nama: string,
   jenis: JenisUsaha,
   tahunMulai: number,
+  bulanMulai: number,
 ): Promise<void> {
   await pool.query(
-    "UPDATE usaha SET nama = ?, jenis_usaha = ?, tahun_mulai = ? WHERE id = ?",
-    [nama, jenis, tahunMulai, usahaId],
+    "UPDATE usaha SET nama = ?, jenis_usaha = ?, tahun_mulai = ?, bulan_mulai = ? WHERE id = ?",
+    [nama, jenis, tahunMulai, bulanMulai, usahaId],
   );
 }
 
@@ -131,6 +133,7 @@ export async function createUsahaForUser(
   nama: string,
   jenis: JenisUsaha,
   tahunMulai: number,
+  bulanMulai: number,
 ): Promise<number> {
   const connection = await pool.getConnection();
 
@@ -138,8 +141,8 @@ export async function createUsahaForUser(
     await connection.beginTransaction();
 
     const [result] = await connection.query<ResultSetHeader>(
-      "INSERT INTO usaha (nama, jenis_usaha, tahun_mulai) VALUES (?, ?, ?)",
-      [nama, jenis, tahunMulai],
+      "INSERT INTO usaha (nama, jenis_usaha, tahun_mulai, bulan_mulai) VALUES (?, ?, ?, ?)",
+      [nama, jenis, tahunMulai, bulanMulai],
     );
     const usahaId = result.insertId;
 

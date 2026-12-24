@@ -4,7 +4,11 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { getUsahaMembership } from "@/lib/usaha";
-import type { UsahaMembership } from "@/lib/usaha-meta";
+import {
+  formatMulaiUsaha,
+  getTanggalMulaiUsaha,
+  type UsahaMembership,
+} from "@/lib/usaha-meta";
 import { listAkunByUsaha } from "@/lib/akun";
 import type { Akun } from "@/lib/akun-meta";
 import {
@@ -110,9 +114,14 @@ export async function createTransaksiAction(
     return fail("Tanggal transaksi belum benar.");
   }
   const today = toDateString(new Date());
-  const awalTahun = `${usaha.tahunMulai}-01-01`;
-  if (tanggal < awalTahun) {
-    return fail(`Tanggal tidak boleh sebelum tahun mulai usaha (${usaha.tahunMulai}).`);
+  const tanggalMulai = getTanggalMulaiUsaha(
+    usaha.tahunMulai,
+    usaha.bulanMulai,
+  );
+  if (tanggal < tanggalMulai) {
+    return fail(
+      `Tanggal tidak boleh sebelum periode awal usaha (${formatMulaiUsaha(usaha.tahunMulai, usaha.bulanMulai)}).`,
+    );
   }
   if (tanggal > today) {
     return fail("Tanggal transaksi tidak boleh melewati hari ini.");

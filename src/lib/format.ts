@@ -10,6 +10,12 @@ const tanggalPendekFormatter = new Intl.DateTimeFormat("id-ID", {
   year: "numeric",
 });
 
+const tanggalPanjangFormatter = new Intl.DateTimeFormat("id-ID", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+
 export function formatRupiah(value: number) {
   return rupiahFormatter.format(Math.round(value));
 }
@@ -44,4 +50,8 @@ export function parseDateOnly(value: string) {
 
 export function formatTanggalPendek(value: string) {
   return tanggalPendekFormatter.format(parseDateOnly(value));
+}
+
+export function formatTanggalPanjang(value: string) {
+  return tanggalPanjangFormatter.format(parseDateOnly(value));
 }

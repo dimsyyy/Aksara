@@ -27,9 +27,14 @@ import {
 import { listKategori } from "@/lib/kategori";
 import { listKontak } from "@/lib/kontak";
 import { JENIS_KONTAK_DESCRIPTIONS, type Kontak } from "@/lib/kontak-meta";
+import { formatTanggalPanjang } from "@/lib/format";
 import { ROLE_LABELS } from "@/lib/roles";
 import { getSaldoAwal } from "@/lib/saldo-awal";
-import { JENIS_USAHA_LABELS } from "@/lib/usaha-meta";
+import {
+  formatMulaiUsaha,
+  getTanggalSaldoAwal,
+  JENIS_USAHA_LABELS,
+} from "@/lib/usaha-meta";
 import styles from "./data.module.css";
 
 type DataSearchParams = Promise<{ jenis?: string }>;
@@ -125,7 +130,7 @@ async function DataContent({
         : jenis === "aset"
           ? "Catat aset tetap milik usaha beserta tanggal dan harga perolehannya."
           : isSaldoAwal
-            ? `Isi saldo akun aset, kewajiban, dan ekuitas per 1 Januari ${usaha.tahunMulai}.`
+            ? `Isi saldo akun aset, kewajiban, dan ekuitas per ${formatTanggalPanjang(getTanggalSaldoAwal(usaha.tahunMulai, usaha.bulanMulai))}.`
             : getBarangDescription(usaha.jenis);
   const addCopy = kontakJenis
     ? "Nama wajib diisi. Nomor telepon dan alamat boleh dikosongkan."
@@ -141,7 +146,8 @@ async function DataContent({
     <main className={styles.main}>
       <header className={styles.heading}>
         <p className={styles.eyebrow}>
-          {JENIS_USAHA_LABELS[usaha.jenis]} · Mulai {usaha.tahunMulai} ·{" "}
+          {JENIS_USAHA_LABELS[usaha.jenis]} · Mulai{" "}
+          {formatMulaiUsaha(usaha.tahunMulai, usaha.bulanMulai)} ·{" "}
           {ROLE_LABELS[usaha.role]}
         </p>
         <h1 className={styles.title}>Data</h1>
@@ -181,7 +187,7 @@ async function DataContent({
         <div className={styles.cardBody}>
           {isSaldoAwal ? (
             <SaldoAwalForm
-              key={usaha.tahunMulai}
+              key={`${usaha.tahunMulai}-${usaha.bulanMulai}`}
               akun={akunNeraca}
               initial={saldoAwal}
             />

@@ -12,6 +12,8 @@ import {
 import {
   getTahunMulaiBounds,
   isJenisUsaha,
+  isValidBulanMulai,
+  isValidPeriodeMulai,
   isValidTahunMulai,
   type JenisUsaha,
   type UsahaMembership,
@@ -23,6 +25,7 @@ export type InfoUsahaState = {
   nama?: string;
   jenis?: JenisUsaha;
   tahunMulai?: number;
+  bulanMulai?: number;
 };
 
 export type PegawaiState = {
@@ -74,10 +77,19 @@ export async function updateInfoUsahaAction(
     (tahunMulai === usaha.tahunMulai || isValidTahunMulai(tahunMulai))
       ? tahunMulai
       : undefined;
+  const bulanValue = readText(formData, "bulan_mulai");
+  const bulanMulai = /^\d{1,2}$/.test(bulanValue)
+    ? Number(bulanValue)
+    : undefined;
+  const validBulan =
+    bulanMulai !== undefined && isValidBulanMulai(bulanMulai)
+      ? bulanMulai
+      : undefined;
   const values: InfoUsahaState = {
     nama: nama || undefined,
     jenis,
     tahunMulai: validTahun,
+    bulanMulai: validBulan,
   };
   const fail = (error: string): InfoUsahaState => ({ ...values, error });
 
@@ -91,9 +103,18 @@ export async function updateInfoUsahaAction(
     const { min, max } = getTahunMulaiBounds();
     return fail(`Tahun mulai usaha harus antara ${min} dan ${max}.`);
   }
+  if (validBulan === undefined) {
+    return fail("Bulan mulai usaha tidak valid.");
+  }
+  if (
+    !(validTahun === usaha.tahunMulai && validBulan === usaha.bulanMulai) &&
+    !isValidPeriodeMulai(validTahun, validBulan)
+  ) {
+    return fail("Periode awal usaha tidak boleh melewati bulan ini.");
+  }
 
   try {
-    await updateInfoUsaha(usaha.id, nama, jenis, validTahun);
+    await updateInfoUsaha(usaha.id, nama, jenis, validTahun, validBulan);
   } catch (error) {
     console.error("Gagal memperbarui informasi usaha:", error);
     return fail("Terjadi kendala saat menyimpan informasi usaha. Coba lagi.");

@@ -7,6 +7,7 @@ import { getSession } from "@/lib/auth";
 import { formatRupiah } from "@/lib/format";
 import { saveSaldoAwal, type SaldoAwalBaris } from "@/lib/saldo-awal";
 import { getUsahaMembership } from "@/lib/usaha";
+import { getTanggalSaldoAwal } from "@/lib/usaha-meta";
 
 export type SaldoAwalFormState = {
   error?: string;
@@ -77,7 +78,7 @@ export async function simpanSaldoAwalAction(
     await saveSaldoAwal({
       usahaId: usaha.id,
       userId: session.id,
-      tanggal: `${usaha.tahunMulai}-01-01`,
+      tanggal: getTanggalSaldoAwal(usaha.tahunMulai, usaha.bulanMulai),
       baris,
     });
   } catch (error) {
