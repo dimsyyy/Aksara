@@ -64,10 +64,6 @@ export async function updateInfoUsahaAction(
 ): Promise<InfoUsahaState> {
   const { usaha } = await requireUsaha();
 
-  if (usaha.role !== "pemilik") {
-    return { error: "Hanya Pemilik yang dapat mengubah informasi usaha." };
-  }
-
   const nama = readText(formData, "nama");
   const jenisValue = readText(formData, "jenis_usaha");
   const tahunValue = readText(formData, "tahun_mulai");

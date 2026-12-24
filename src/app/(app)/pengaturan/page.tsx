@@ -71,7 +71,6 @@ async function PengaturanContent() {
               bulanMulai={usaha.bulanMulai}
               tahunOptions={tahunOptions}
               periodeTerkunci={periodeTerkunci}
-              canEdit={usaha.role === "pemilik"}
             />
           </div>
         </section>

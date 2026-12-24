@@ -23,7 +23,6 @@ export function InfoUsahaCard({
   bulanMulai,
   tahunOptions,
   periodeTerkunci,
-  canEdit,
 }: {
   nama: string;
   jenis: JenisUsaha;
@@ -31,7 +30,6 @@ export function InfoUsahaCard({
   bulanMulai: number;
   tahunOptions: number[];
   periodeTerkunci: boolean;
-  canEdit: boolean;
 }) {
   const [editing, setEditing] = useState(false);
   const [state, formAction, pending] = useActionState(
@@ -65,27 +63,21 @@ export function InfoUsahaCard({
             <dd>{formatMulaiUsaha(tahunMulai, bulanMulai)}</dd>
           </div>
         </dl>
-        {canEdit && periodeTerkunci ? (
+        {periodeTerkunci ? (
           <p className={styles.note}>
             Periode awal terkunci karena sudah ada saldo awal atau transaksi
             tercatat.
           </p>
         ) : null}
-        {canEdit ? (
-          <div className={styles.infoActions}>
-            <button
-              type="button"
-              className={styles.primaryButton}
-              onClick={() => setEditing(true)}
-            >
-              Edit informasi
-            </button>
-          </div>
-        ) : (
-          <p className={styles.note}>
-            Hanya Pemilik yang dapat mengubah informasi usaha.
-          </p>
-        )}
+        <div className={styles.infoActions}>
+          <button
+            type="button"
+            className={styles.primaryButton}
+            onClick={() => setEditing(true)}
+          >
+            Edit informasi
+          </button>
+        </div>
       </div>
     );
   }
