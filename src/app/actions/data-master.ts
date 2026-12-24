@@ -8,8 +8,10 @@ import { createBank, deleteBank, updateBank } from "@/lib/bank";
 import { createBarang, deleteBarang, updateBarang } from "@/lib/barang";
 import {
   isJenisKategori,
+  isKelompokAset,
   JENIS_KATEGORI_LABELS,
   type JenisKategori,
+  type KelompokAset,
 } from "@/lib/data-meta";
 import {
   createKategori,
@@ -46,6 +48,9 @@ export type AsetFormState = {
   error?: string;
   success?: string;
   nama?: string;
+  kelompok?: KelompokAset;
+  subKelompok?: string;
+  masaManfaat?: string;
   tanggalPerolehan?: string;
   hargaPerolehan?: string;
   keterangan?: string;
@@ -328,11 +333,18 @@ export async function simpanAsetAction(
   const usaha = await requireUsaha();
   const { isEdit, id, valid } = readEditId(formData);
   const nama = readText(formData, "nama");
+  const kelompokRaw = readText(formData, "kelompok");
+  const kelompok = isKelompokAset(kelompokRaw) ? kelompokRaw : undefined;
+  const subKelompok = readText(formData, "sub_kelompok");
+  const masaManfaatRaw = readText(formData, "masa_manfaat");
   const tanggalPerolehan = readText(formData, "tanggal_perolehan");
   const hargaRaw = readText(formData, "harga_perolehan");
   const keterangan = readText(formData, "keterangan");
   const values: AsetFormState = {
     nama: nama || undefined,
+    kelompok,
+    subKelompok: subKelompok || undefined,
+    masaManfaat: masaManfaatRaw || undefined,
     tanggalPerolehan: tanggalPerolehan || undefined,
     hargaPerolehan: hargaRaw || undefined,
     keterangan: keterangan || undefined,
@@ -342,6 +354,19 @@ export async function simpanAsetAction(
   if (!valid) return fail("Data aset tidak ditemukan.");
   if (nama.length < 2 || nama.length > 120) {
     return fail("Nama aset harus 2 sampai 120 karakter.");
+  }
+  if (!kelompok) {
+    return fail("Pilih kelompok aset terlebih dahulu.");
+  }
+  if (subKelompok.length < 2 || subKelompok.length > 120) {
+    return fail("Sub kelompok aset harus 2 sampai 120 karakter.");
+  }
+  if (!/^\d{1,3}$/.test(masaManfaatRaw)) {
+    return fail("Masa manfaat harus berupa angka tahun 1 sampai 100.");
+  }
+  const masaManfaat = Number(masaManfaatRaw);
+  if (!Number.isInteger(masaManfaat) || masaManfaat < 1 || masaManfaat > 100) {
+    return fail("Masa manfaat harus berupa angka tahun 1 sampai 100.");
   }
   if (!isValidTanggal(tanggalPerolehan)) {
     return fail("Tanggal perolehan belum benar.");
@@ -367,6 +392,9 @@ export async function simpanAsetAction(
         usaha.id,
         id as number,
         nama,
+        kelompok,
+        subKelompok,
+        masaManfaat,
         tanggalPerolehan,
         hargaPerolehan,
         keterangan,
@@ -376,6 +404,9 @@ export async function simpanAsetAction(
       await createAset(
         usaha.id,
         nama,
+        kelompok,
+        subKelompok,
+        masaManfaat,
         tanggalPerolehan,
         hargaPerolehan,
         keterangan,

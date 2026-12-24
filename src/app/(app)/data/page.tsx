@@ -108,6 +108,9 @@ async function DataContent({
     items = (await listAset(usaha.id)).map((item) => ({
       id: item.id,
       nama: item.nama,
+      kelompok: item.kelompok,
+      subKelompok: item.subKelompok,
+      masaManfaat: item.masaManfaat,
       tanggalPerolehan: item.tanggalPerolehan,
       hargaPerolehan: item.hargaPerolehan,
       keterangan: item.keterangan,
@@ -134,7 +137,7 @@ async function DataContent({
       : jenis === "kategori"
         ? "Kelompokkan pendapatan dan beban agar laporan lebih rapi."
         : jenis === "aset"
-          ? "Catat aset tetap milik usaha beserta tanggal dan harga perolehannya."
+          ? "Catat aset tetap milik usaha beserta kelompok, masa manfaat, tanggal, dan harga perolehannya."
           : isSaldoAwal
             ? `Isi saldo akun aset, kewajiban, dan ekuitas per ${formatTanggalPanjang(getTanggalSaldoAwal(usaha.tahunMulai, usaha.bulanMulai))}.`
             : getBarangDescription(usaha.jenis);
@@ -145,7 +148,7 @@ async function DataContent({
       : jenis === "kategori"
         ? "Nama dan jenis kategori wajib diisi. Nama tidak boleh sama untuk jenis yang sama."
         : jenis === "aset"
-          ? "Nama, tanggal perolehan, dan harga perolehan wajib diisi. Keterangan boleh dikosongkan."
+          ? "Nama, kelompok, sub kelompok, masa manfaat, tanggal perolehan, dan harga perolehan wajib diisi. Keterangan boleh dikosongkan."
           : "Nama wajib diisi. Satuan dan harga boleh dikosongkan.";
 
   return (

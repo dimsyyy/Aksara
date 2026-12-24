@@ -40,6 +40,9 @@ function getDetail(jenis: MasterJenis, item: MasterRecord) {
   }
   if (jenis === "aset") {
     const detail = [
+      item.kelompok,
+      item.subKelompok,
+      item.masaManfaat ? `${item.masaManfaat} tahun` : "",
       item.tanggalPerolehan
         ? formatTanggalPendek(item.tanggalPerolehan)
         : "",

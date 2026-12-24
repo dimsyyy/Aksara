@@ -1,10 +1,10 @@
 import type { ResultSetHeader, RowDataPacket } from "mysql2/promise";
 import { pool } from "./db";
-import type { Aset } from "./data-meta";
+import type { Aset, KelompokAset } from "./data-meta";
 
 export async function listAset(usahaId: number): Promise<Aset[]> {
   const [rows] = await pool.query<RowDataPacket[]>(
-    `SELECT id, nama,
+    `SELECT id, nama, kelompok, sub_kelompok, masa_manfaat,
             DATE_FORMAT(tanggal_perolehan, '%Y-%m-%d') AS tanggal_perolehan,
             harga_perolehan,
             COALESCE(keterangan, '') AS keterangan
@@ -17,6 +17,9 @@ export async function listAset(usahaId: number): Promise<Aset[]> {
   return rows.map((row) => ({
     id: Number(row.id),
     nama: String(row.nama),
+    kelompok: String(row.kelompok) as KelompokAset,
+    subKelompok: String(row.sub_kelompok),
+    masaManfaat: Number(row.masa_manfaat ?? 0),
     tanggalPerolehan: String(row.tanggal_perolehan),
     hargaPerolehan: Number(row.harga_perolehan ?? 0),
     keterangan: String(row.keterangan),
@@ -26,14 +29,28 @@ export async function listAset(usahaId: number): Promise<Aset[]> {
 export async function createAset(
   usahaId: number,
   nama: string,
+  kelompok: KelompokAset,
+  subKelompok: string,
+  masaManfaat: number,
   tanggalPerolehan: string,
   hargaPerolehan: number,
   keterangan: string,
 ): Promise<void> {
   await pool.query(
-    `INSERT INTO aset (usaha_id, nama, tanggal_perolehan, harga_perolehan, keterangan)
-     VALUES (?, ?, ?, ?, ?)`,
-    [usahaId, nama, tanggalPerolehan, hargaPerolehan, keterangan || null],
+    `INSERT INTO aset
+       (usaha_id, nama, kelompok, sub_kelompok, masa_manfaat,
+        tanggal_perolehan, harga_perolehan, keterangan)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      usahaId,
+      nama,
+      kelompok,
+      subKelompok,
+      masaManfaat,
+      tanggalPerolehan,
+      hargaPerolehan,
+      keterangan || null,
+    ],
   );
 }
 
@@ -41,6 +58,9 @@ export async function updateAset(
   usahaId: number,
   id: number,
   nama: string,
+  kelompok: KelompokAset,
+  subKelompok: string,
+  masaManfaat: number,
   tanggalPerolehan: string,
   hargaPerolehan: number,
   keterangan: string,
@@ -53,9 +73,20 @@ export async function updateAset(
 
   await pool.query(
     `UPDATE aset
-     SET nama = ?, tanggal_perolehan = ?, harga_perolehan = ?, keterangan = ?
+     SET nama = ?, kelompok = ?, sub_kelompok = ?, masa_manfaat = ?,
+         tanggal_perolehan = ?, harga_perolehan = ?, keterangan = ?
      WHERE id = ? AND usaha_id = ?`,
-    [nama, tanggalPerolehan, hargaPerolehan, keterangan || null, id, usahaId],
+    [
+      nama,
+      kelompok,
+      subKelompok,
+      masaManfaat,
+      tanggalPerolehan,
+      hargaPerolehan,
+      keterangan || null,
+      id,
+      usahaId,
+    ],
   );
   return true;
 }

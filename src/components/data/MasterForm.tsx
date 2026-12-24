@@ -14,7 +14,9 @@ import {
 import {
   JENIS_KATEGORI,
   JENIS_KATEGORI_LABELS,
+  KELOMPOK_ASET,
   type JenisKategori,
+  type KelompokAset,
 } from "@/lib/data-meta";
 import styles from "@/app/(app)/data/data.module.css";
 
@@ -28,6 +30,9 @@ export type MasterRecord = {
   jenisKategori?: JenisKategori;
   satuan?: string;
   harga?: number;
+  kelompok?: KelompokAset;
+  subKelompok?: string;
+  masaManfaat?: number;
   tanggalPerolehan?: string;
   hargaPerolehan?: number;
   keterangan?: string;
@@ -42,6 +47,9 @@ type MasterFormState = {
   jenis?: JenisKategori;
   satuan?: string;
   harga?: string;
+  kelompok?: KelompokAset;
+  subKelompok?: string;
+  masaManfaat?: string;
   tanggalPerolehan?: string;
   hargaPerolehan?: string;
   keterangan?: string;
@@ -257,6 +265,74 @@ export function MasterForm({
             <div className={styles.field}>
               <label
                 className={styles.label}
+                htmlFor={`master-kelompok${idSuffix}`}
+              >
+                Kelompok aset
+              </label>
+              <select
+                id={`master-kelompok${idSuffix}`}
+                name="kelompok"
+                className={styles.input}
+                required
+                defaultValue={state.kelompok ?? record?.kelompok ?? ""}
+              >
+                <option value="" disabled>
+                  Pilih kelompok
+                </option>
+                {KELOMPOK_ASET.map((item) => (
+                  <option key={item} value={item}>
+                    {item}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className={styles.field}>
+              <label
+                className={styles.label}
+                htmlFor={`master-sub-kelompok${idSuffix}`}
+              >
+                Sub kelompok aset
+              </label>
+              <input
+                id={`master-sub-kelompok${idSuffix}`}
+                name="sub_kelompok"
+                type="text"
+                className={styles.input}
+                required
+                maxLength={120}
+                placeholder="Contoh: Mesin kantor"
+                defaultValue={state.subKelompok ?? record?.subKelompok ?? ""}
+              />
+            </div>
+          </div>
+          <div className={styles.row}>
+            <div className={styles.field}>
+              <label
+                className={styles.label}
+                htmlFor={`master-masa-manfaat${idSuffix}`}
+              >
+                Masa manfaat (tahun)
+              </label>
+              <input
+                id={`master-masa-manfaat${idSuffix}`}
+                name="masa_manfaat"
+                type="number"
+                inputMode="numeric"
+                min={1}
+                max={100}
+                step={1}
+                className={styles.input}
+                required
+                placeholder="Contoh: 4"
+                defaultValue={
+                  state.masaManfaat ??
+                  (record?.masaManfaat ? String(record.masaManfaat) : "")
+                }
+              />
+            </div>
+            <div className={styles.field}>
+              <label
+                className={styles.label}
                 htmlFor={`master-tanggal${idSuffix}`}
               >
                 Tanggal perolehan
@@ -272,6 +348,8 @@ export function MasterForm({
                 }
               />
             </div>
+          </div>
+          <div className={styles.row}>
             <div className={styles.field}>
               <label
                 className={styles.label}
@@ -295,23 +373,23 @@ export function MasterForm({
                 }
               />
             </div>
-          </div>
-          <div className={styles.field}>
-            <label
-              className={styles.label}
-              htmlFor={`master-keterangan${idSuffix}`}
-            >
-              Keterangan
-            </label>
-            <input
-              id={`master-keterangan${idSuffix}`}
-              name="keterangan"
-              type="text"
-              className={styles.input}
-              maxLength={255}
-              placeholder="Opsional"
-              defaultValue={state.keterangan ?? record?.keterangan ?? ""}
-            />
+            <div className={styles.field}>
+              <label
+                className={styles.label}
+                htmlFor={`master-keterangan${idSuffix}`}
+              >
+                Keterangan
+              </label>
+              <input
+                id={`master-keterangan${idSuffix}`}
+                name="keterangan"
+                type="text"
+                className={styles.input}
+                maxLength={255}
+                placeholder="Opsional"
+                defaultValue={state.keterangan ?? record?.keterangan ?? ""}
+              />
+            </div>
           </div>
         </>
       ) : null}

@@ -52,10 +52,29 @@ export type Barang = {
 export type Aset = {
   id: number;
   nama: string;
+  kelompok: KelompokAset;
+  subKelompok: string;
+  masaManfaat: number;
   tanggalPerolehan: string;
   hargaPerolehan: number;
   keterangan: string;
 };
+
+export const KELOMPOK_ASET = [
+  "Kelompok I",
+  "Kelompok II",
+  "Kelompok III",
+  "Bangunan",
+  "Lainnya",
+] as const;
+export type KelompokAset = (typeof KELOMPOK_ASET)[number];
+
+export function isKelompokAset(value: unknown): value is KelompokAset {
+  return (
+    typeof value === "string" &&
+    (KELOMPOK_ASET as readonly string[]).includes(value)
+  );
+}
 
 export function isJenisData(value: unknown): value is JenisData {
   return (
