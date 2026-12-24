@@ -6,6 +6,7 @@ import styles from "./app-nav.module.css";
 
 const LINKS = [
   { href: "/dashboard", label: "Dashboard" },
+  { href: "/transaksi", label: "Transaksi" },
   { href: "/akun", label: "Bagan Akun" },
 ];
 
