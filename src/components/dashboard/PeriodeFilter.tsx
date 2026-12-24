@@ -9,10 +9,12 @@ export function PeriodeFilter({
   groups,
   currentKey,
   basePath = "/dashboard",
+  extraParams,
 }: {
   groups: PeriodeGroup[];
   currentKey: string;
   basePath?: string;
+  extraParams?: Record<string, string>;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -20,8 +22,10 @@ export function PeriodeFilter({
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const value = String(new FormData(event.currentTarget).get("periode") ?? "");
+    const query = new URLSearchParams(extraParams);
+    query.set("periode", value);
     startTransition(() => {
-      router.push(`${basePath}?periode=${encodeURIComponent(value)}`, {
+      router.push(`${basePath}?${query.toString()}`, {
         scroll: false,
       });
     });
@@ -34,6 +38,9 @@ export function PeriodeFilter({
       className={styles.filter}
       onSubmit={handleSubmit}
     >
+      {Object.entries(extraParams ?? {}).map(([name, value]) => (
+        <input key={name} type="hidden" name={name} value={value} />
+      ))}
       <label htmlFor="periode" className={styles.filterLabel}>
         Periode
       </label>

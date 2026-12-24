@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { PeriodeFilter } from "@/components/dashboard/PeriodeFilter";
 import { PrintButton } from "@/components/laporan/PrintButton";
@@ -9,7 +10,19 @@ import { ROLE_LABELS } from "@/lib/roles";
 import { JENIS_USAHA_LABELS } from "@/lib/usaha-meta";
 import styles from "./laporan.module.css";
 
-type LaporanSearchParams = Promise<{ periode?: string }>;
+const JENIS_LAPORAN = [
+  { key: "neraca-saldo", label: "Neraca Saldo" },
+  { key: "laba-rugi", label: "Laba Rugi" },
+  { key: "arus-kas", label: "Arus Kas" },
+] as const;
+
+type JenisLaporan = (typeof JENIS_LAPORAN)[number]["key"];
+type LaporanSearchParams = Promise<{ periode?: string; jenis?: string }>;
+
+function resolveJenis(value: string | undefined): JenisLaporan {
+  const match = JENIS_LAPORAN.find((item) => item.key === value);
+  return match ? match.key : "neraca-saldo";
+}
 
 export default function LaporanPage({
   searchParams,
@@ -56,6 +69,7 @@ async function LaporanContent({
   }
 
   const params = await searchParams;
+  const jenis = resolveJenis(params.jenis);
   const now = new Date();
   const range = resolvePeriode(params.periode, usaha.tahunMulai, now);
   const periodeGroups = getPeriodeGroups(usaha.tahunMulai, now);
@@ -82,12 +96,38 @@ async function LaporanContent({
             groups={periodeGroups}
             currentKey={range.key}
             basePath="/laporan"
+            extraParams={{ jenis }}
           />
           <PrintButton />
         </div>
       </header>
 
+      <nav
+        className={styles.tabs}
+        aria-label="Jenis laporan"
+        data-print-hide
+      >
+        {JENIS_LAPORAN.map((item) => {
+          const query = new URLSearchParams({
+            jenis: item.key,
+            periode: range.key,
+          });
+          return (
+            <Link
+              key={item.key}
+              href={`/laporan?${query.toString()}`}
+              scroll={false}
+              className={styles.tab}
+              aria-current={jenis === item.key ? "page" : undefined}
+            >
+              {item.label}
+            </Link>
+          );
+        })}
+      </nav>
+
       <div className={styles.reports}>
+        {jenis === "neraca-saldo" && (
         <section className={styles.card} aria-labelledby="neraca-title">
           <div className={styles.cardHeader}>
             <div>
@@ -159,7 +199,9 @@ async function LaporanContent({
             </div>
           )}
         </section>
+        )}
 
+        {jenis === "laba-rugi" && (
         <section className={styles.card} aria-labelledby="labarugi-title">
           <div className={styles.cardHeader}>
             <div>
@@ -254,7 +296,9 @@ async function LaporanContent({
             </div>
           )}
         </section>
+        )}
 
+        {jenis === "arus-kas" && (
         <section className={styles.card} aria-labelledby="aruskas-title">
           <div className={styles.cardHeader}>
             <div>
@@ -346,6 +390,7 @@ async function LaporanContent({
             </div>
           )}
         </section>
+        )}
       </div>
     </main>
   );
