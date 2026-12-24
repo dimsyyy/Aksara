@@ -7,8 +7,8 @@
   justify-content: space-between;
   gap: var(--space-md);
   padding: var(--space-sm) clamp(16px, 4vw, 40px);
-  border-bottom: var(--rule-hair) solid var(--color-rule);
-  background: var(--color-paper-2);
+  border-bottom: var(--rule-hair) solid var(--glass-rule-strong);
+  background: transparent;
 }
 
 .brand {
