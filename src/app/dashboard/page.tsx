@@ -5,10 +5,7 @@ import { KeuanganChart } from "@/components/dashboard/KeuanganChart";
 import { requireActiveUsaha } from "@/lib/active-usaha";
 import { getDashboardData } from "@/lib/dashboard";
 import { formatRupiah, formatTanggalPendek } from "@/lib/format";
-import {
-  PERIODE_OPTIONS,
-  resolvePeriode,
-} from "@/lib/periode";
+import { getPeriodeGroups, resolvePeriode } from "@/lib/periode";
 import { ROLE_LABELS } from "@/lib/roles";
 import { JENIS_USAHA_LABELS } from "@/lib/usaha-meta";
 import styles from "./dashboard.module.css";
@@ -34,7 +31,9 @@ async function DashboardContent({
 }) {
   const { session, usaha } = await requireActiveUsaha();
   const params = await searchParams;
-  const range = resolvePeriode(params.periode);
+  const now = new Date();
+  const range = resolvePeriode(params.periode, usaha.tahunMulai, now);
+  const periodeGroups = getPeriodeGroups(usaha.tahunMulai, now);
   const data = await getDashboardData(usaha.id, range);
 
   return (
@@ -69,11 +68,18 @@ async function DashboardContent({
                 className={styles.select}
                 defaultValue={range.key}
               >
-                {PERIODE_OPTIONS.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
+                {periodeGroups.map((group) => (
+                  <optgroup key={group.label} label={group.label}>
+                    {group.options.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </optgroup>
                 ))}
+                {range.key === "bulan_lalu" ? (
+                  <option value="bulan_lalu">Bulan lalu</option>
+                ) : null}
               </select>
               <button type="submit" className={styles.filterButton}>
                 Terapkan
