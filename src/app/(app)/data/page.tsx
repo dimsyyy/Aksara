@@ -2,14 +2,29 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { KontakForm } from "@/components/data/KontakForm";
 import { KontakItem } from "@/components/data/KontakItem";
+import {
+  MasterForm,
+  type MasterJenis,
+  type MasterRecord,
+} from "@/components/data/MasterForm";
+import { MasterItem } from "@/components/data/MasterItem";
 import { requireActiveUsaha } from "@/lib/active-usaha";
+import { listBank } from "@/lib/bank";
+import { listBarang } from "@/lib/barang";
+import {
+  getBarangDescription,
+  getBarangLabel,
+  getTabLabel,
+  isJenisData,
+  JENIS_DATA,
+  JENIS_DATA_LABELS,
+  type JenisData,
+} from "@/lib/data-meta";
+import { listKategori } from "@/lib/kategori";
 import { listKontak } from "@/lib/kontak";
 import {
-  isJenisKontak,
-  JENIS_KONTAK,
   JENIS_KONTAK_DESCRIPTIONS,
-  JENIS_KONTAK_LABELS,
-  type JenisKontak,
+  type Kontak,
 } from "@/lib/kontak-meta";
 import { ROLE_LABELS } from "@/lib/roles";
 import { JENIS_USAHA_LABELS } from "@/lib/usaha-meta";
@@ -36,12 +51,61 @@ async function DataContent({
 }) {
   const { usaha } = await requireActiveUsaha();
   const params = await searchParams;
-  const jenis: JenisKontak = isJenisKontak(params.jenis)
+  const jenis: JenisData = isJenisData(params.jenis)
     ? params.jenis
     : "pelanggan";
-  const kontak = await listKontak(usaha.id, jenis);
-  const label = JENIS_KONTAK_LABELS[jenis];
+  const kontakJenis =
+    jenis === "pelanggan" || jenis === "supplier" ? jenis : null;
+  const masterJenis: MasterJenis | null =
+    jenis === "bank" || jenis === "kategori" || jenis === "barang"
+      ? jenis
+      : null;
+
+  let kontak: Kontak[] = [];
+  let items: MasterRecord[] = [];
+
+  if (kontakJenis) {
+    kontak = await listKontak(usaha.id, kontakJenis);
+  } else if (masterJenis === "bank") {
+    items = (await listBank(usaha.id)).map((item) => ({
+      id: item.id,
+      nama: item.nama,
+      nomorRekening: item.nomorRekening,
+      atasNama: item.atasNama,
+    }));
+  } else if (masterJenis === "kategori") {
+    items = (await listKategori(usaha.id)).map((item) => ({
+      id: item.id,
+      nama: item.nama,
+      jenisKategori: item.jenis,
+    }));
+  } else if (masterJenis === "barang") {
+    items = (await listBarang(usaha.id)).map((item) => ({
+      id: item.id,
+      nama: item.nama,
+      satuan: item.satuan,
+      harga: item.harga,
+    }));
+  }
+
+  const label =
+    jenis === "barang" ? getBarangLabel(usaha.jenis) : JENIS_DATA_LABELS[jenis];
   const labelLower = label.toLowerCase();
+  const count = kontakJenis ? kontak.length : items.length;
+  const description = kontakJenis
+    ? JENIS_KONTAK_DESCRIPTIONS[kontakJenis]
+    : jenis === "bank"
+      ? "Rekening bank milik usaha untuk mencatat pembayaran dan penerimaan."
+      : jenis === "kategori"
+        ? "Kelompokkan pendapatan dan beban agar laporan lebih rapi."
+        : getBarangDescription(usaha.jenis);
+  const addCopy = kontakJenis
+    ? "Nama wajib diisi. Nomor telepon dan alamat boleh dikosongkan."
+    : jenis === "bank"
+      ? "Nama bank wajib diisi. Nomor rekening dan atas nama boleh dikosongkan."
+      : jenis === "kategori"
+        ? "Nama dan jenis kategori wajib diisi. Nama tidak boleh sama untuk jenis yang sama."
+        : "Nama wajib diisi. Satuan dan harga boleh dikosongkan.";
 
   return (
     <main className={styles.main}>
@@ -52,13 +116,13 @@ async function DataContent({
         </p>
         <h1 className={styles.title}>Data</h1>
         <p className={styles.lead}>
-          Simpan data pelanggan dan supplier {usaha.nama} agar mudah dipilih
-          saat mencatat transaksi.
+          Simpan data pelanggan, supplier, bank, kategori, dan barang{" "}
+          {usaha.nama} agar mudah dipakai saat mencatat transaksi.
         </p>
       </header>
 
       <nav className={styles.tabs} aria-label="Jenis data">
-        {JENIS_KONTAK.map((item) => (
+        {JENIS_DATA.map((item) => (
           <Link
             key={item}
             href={`/data?jenis=${item}`}
@@ -66,7 +130,7 @@ async function DataContent({
             className={styles.tab}
             aria-current={jenis === item ? "page" : undefined}
           >
-            {JENIS_KONTAK_LABELS[item]}
+            {getTabLabel(item, usaha.jenis)}
           </Link>
         ))}
       </nav>
@@ -77,23 +141,32 @@ async function DataContent({
             <h2 id="data-title" className={styles.cardTitle}>
               Data {label}
             </h2>
-            <p className={styles.cardCopy}>
-              {JENIS_KONTAK_DESCRIPTIONS[jenis]}
-            </p>
+            <p className={styles.cardCopy}>{description}</p>
           </div>
-          <span className={styles.count}>{kontak.length} data</span>
+          <span className={styles.count}>{count} data</span>
         </div>
 
         <div className={styles.cardBody}>
-          {kontak.length > 0 ? (
+          {count > 0 ? (
             <ul className={styles.list}>
-              {kontak.map((item) => (
-                <KontakItem
-                  key={`${jenis}-${item.id}`}
-                  jenis={jenis}
-                  kontak={item}
-                />
-              ))}
+              {kontakJenis
+                ? kontak.map((item) => (
+                    <KontakItem
+                      key={`${kontakJenis}-${item.id}`}
+                      jenis={kontakJenis}
+                      kontak={item}
+                    />
+                  ))
+                : masterJenis
+                  ? items.map((item) => (
+                      <MasterItem
+                        key={`${masterJenis}-${item.id}`}
+                        jenis={masterJenis}
+                        item={item}
+                        label={label}
+                      />
+                    ))
+                  : null}
             </ul>
           ) : (
             <div className={styles.empty}>
@@ -106,10 +179,12 @@ async function DataContent({
 
           <div className={styles.addBox}>
             <h3 className={styles.addTitle}>Tambah {labelLower}</h3>
-            <p className={styles.addCopy}>
-              Nama wajib diisi. Nomor telepon dan alamat boleh dikosongkan.
-            </p>
-            <KontakForm key={jenis} jenis={jenis} />
+            <p className={styles.addCopy}>{addCopy}</p>
+            {kontakJenis ? (
+              <KontakForm key={kontakJenis} jenis={kontakJenis} />
+            ) : masterJenis ? (
+              <MasterForm key={masterJenis} jenis={masterJenis} label={label} />
+            ) : null}
           </div>
         </div>
       </section>

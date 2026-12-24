@@ -47,6 +47,44 @@ CREATE TABLE kontak (
   CONSTRAINT fk_kontak_usaha FOREIGN KEY (usaha_id) REFERENCES usaha (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE bank (
+  id int unsigned NOT NULL AUTO_INCREMENT,
+  usaha_id int unsigned NOT NULL,
+  nama varchar(120) NOT NULL,
+  nomor_rekening varchar(50) DEFAULT NULL,
+  atas_nama varchar(120) DEFAULT NULL,
+  created_at timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_bank_usaha (usaha_id, nama),
+  CONSTRAINT fk_bank_usaha FOREIGN KEY (usaha_id) REFERENCES usaha (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE kategori (
+  id int unsigned NOT NULL AUTO_INCREMENT,
+  usaha_id int unsigned NOT NULL,
+  nama varchar(120) NOT NULL,
+  jenis enum('pendapatan','beban') NOT NULL,
+  created_at timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_kategori_usaha_jenis_nama (usaha_id, jenis, nama),
+  CONSTRAINT fk_kategori_usaha FOREIGN KEY (usaha_id) REFERENCES usaha (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE barang (
+  id int unsigned NOT NULL AUTO_INCREMENT,
+  usaha_id int unsigned NOT NULL,
+  nama varchar(120) NOT NULL,
+  satuan varchar(30) DEFAULT NULL,
+  harga decimal(15,2) NOT NULL DEFAULT 0,
+  created_at timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_barang_usaha (usaha_id, nama),
+  CONSTRAINT fk_barang_usaha FOREIGN KEY (usaha_id) REFERENCES usaha (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE akun (
   id int unsigned NOT NULL AUTO_INCREMENT,
   usaha_id int unsigned NOT NULL,
