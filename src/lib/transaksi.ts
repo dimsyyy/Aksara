@@ -39,6 +39,7 @@ export type UpdateTransaksi = Omit<NewTransaksi, "userId"> & { id: number };
 export async function listTransaksiByUsaha(
   usahaId: number,
   limit = 100,
+  rentang?: { start: string; end: string },
 ): Promise<Transaksi[]> {
   const [rows] = await pool.query<RowDataPacket[]>(
     `SELECT
@@ -62,10 +63,15 @@ export async function listTransaksiByUsaha(
      JOIN jurnal_baris jl ON jl.jurnal_id = j.id
      JOIN akun a ON a.id = jl.akun_id AND a.usaha_id = j.usaha_id
      WHERE j.usaha_id = ?
+       ${rentang ? "AND j.tanggal BETWEEN ? AND ?" : ""}
      GROUP BY j.id, j.nomor, j.tanggal, j.keterangan
      ORDER BY j.tanggal DESC, j.id DESC
      LIMIT ?`,
-    [usahaId, limit],
+    [
+      usahaId,
+      ...(rentang ? [rentang.start, rentang.end] : []),
+      limit,
+    ],
   );
 
   return rows.map((row) => {

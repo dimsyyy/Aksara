@@ -12,6 +12,7 @@ import {
 import { getLaporan } from "@/lib/laporan";
 import { getPeriodeGroups, resolvePeriode } from "@/lib/periode";
 import { ROLE_LABELS } from "@/lib/roles";
+import { listTransaksiByUsaha } from "@/lib/transaksi";
 import { formatMulaiUsaha, JENIS_USAHA_LABELS } from "@/lib/usaha-meta";
 import styles from "./laporan.module.css";
 
@@ -20,6 +21,7 @@ const JENIS_LAPORAN = [
   { key: "laba-rugi", label: "Laba Rugi" },
   { key: "posisi-keuangan", label: "Posisi Keuangan" },
   { key: "arus-kas", label: "Arus Kas" },
+  { key: "riwayat-transaksi", label: "Riwayat Transaksi" },
 ] as const;
 
 type JenisLaporan = (typeof JENIS_LAPORAN)[number]["key"];
@@ -101,6 +103,13 @@ async function LaporanContent({
   );
   const periodeGroups = getPeriodeGroups(usaha.tahunMulai, now);
   const data = await getLaporan(usaha.id, range);
+  const transaksi =
+    jenis === "riwayat-transaksi"
+      ? await listTransaksiByUsaha(usaha.id, 500, {
+          start: range.start,
+          end: range.end,
+        })
+      : [];
   const { neraca, labaRugi, arusKas, posisiKeuangan } = data;
   const adaLabaRugi =
     labaRugi.pendapatan.length > 0 || labaRugi.beban.length > 0;
@@ -550,6 +559,78 @@ async function LaporanContent({
               <p className={styles.emptyTitle}>Belum ada pergerakan kas</p>
               <p className={styles.emptyCopy}>
                 Transaksi yang melibatkan kas atau bank akan muncul di sini.
+              </p>
+            </div>
+          )}
+        </section>
+        )}
+
+        {jenis === "riwayat-transaksi" && (
+        <section className={styles.card} aria-labelledby="riwayat-title">
+          <div className={styles.cardHeader}>
+            <div>
+              <h2 id="riwayat-title" className={styles.cardTitle}>
+                Riwayat Transaksi
+              </h2>
+              <p className={styles.cardSub}>
+                Transaksi pada {range.rangeLabel}. Edit transaksi tersedia di
+                menu Transaksi.
+              </p>
+            </div>
+            <span className={styles.resultTag}>
+              {transaksi.length} transaksi
+            </span>
+          </div>
+
+          {transaksi.length > 0 ? (
+            <div className={styles.tableWrap}>
+              <table className={styles.table}>
+                <thead>
+                  <tr>
+                    <th scope="col">Tanggal</th>
+                    <th scope="col">Nomor</th>
+                    <th scope="col">Keterangan</th>
+                    <th scope="col">Rincian</th>
+                    <th scope="col" className={styles.num}>
+                      Nominal
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {transaksi.map((item) => (
+                    <tr key={item.id}>
+                      <td className={styles.tanggal}>
+                        {formatTanggalPendek(item.tanggal)}
+                      </td>
+                      <td className={styles.kode}>{item.nomor}</td>
+                      <td className={styles.akun}>{item.keterangan}</td>
+                      <td>{item.rincian}</td>
+                      <td
+                        className={`${styles.num} ${
+                          item.arah === "masuk"
+                            ? styles.positif
+                            : item.arah === "keluar"
+                              ? styles.negatif
+                              : ""
+                        }`}
+                      >
+                        {item.arah === "masuk"
+                          ? "+"
+                          : item.arah === "keluar"
+                            ? "−"
+                            : ""}
+                        {formatRupiah(item.nominal)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div className={styles.empty}>
+              <p className={styles.emptyTitle}>Belum ada transaksi</p>
+              <p className={styles.emptyCopy}>
+                Transaksi yang dicatat pada periode ini akan muncul di sini.
               </p>
             </div>
           )}
