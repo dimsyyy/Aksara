@@ -1,0 +1,166 @@
+"use client";
+
+import { useActionState, useState } from "react";
+import {
+  updateInfoUsahaAction,
+  type InfoUsahaState,
+} from "@/app/actions/pengaturan";
+import {
+  JENIS_USAHA,
+  JENIS_USAHA_LABELS,
+  type JenisUsaha,
+} from "@/lib/usaha-meta";
+import styles from "@/app/(app)/pengaturan/pengaturan.module.css";
+
+const INITIAL_STATE: InfoUsahaState = {};
+
+export function InfoUsahaCard({
+  nama,
+  jenis,
+  tahunMulai,
+  tahunOptions,
+  canEdit,
+}: {
+  nama: string;
+  jenis: JenisUsaha;
+  tahunMulai: number;
+  tahunOptions: number[];
+  canEdit: boolean;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [state, formAction, pending] = useActionState(
+    async (previousState: InfoUsahaState, formData: FormData) => {
+      const result = await updateInfoUsahaAction(previousState, formData);
+      if (result.success) setEditing(false);
+      return result;
+    },
+    INITIAL_STATE,
+  );
+
+  if (!editing) {
+    return (
+      <div className={styles.infoBody}>
+        {state.success ? (
+          <p className={styles.success} role="status">
+            {state.success}
+          </p>
+        ) : null}
+        <dl className={styles.infoGrid}>
+          <div className={styles.infoItem}>
+            <dt>Nama usaha</dt>
+            <dd>{nama}</dd>
+          </div>
+          <div className={styles.infoItem}>
+            <dt>Jenis usaha</dt>
+            <dd>{JENIS_USAHA_LABELS[jenis]}</dd>
+          </div>
+          <div className={styles.infoItem}>
+            <dt>Tahun mulai</dt>
+            <dd>{tahunMulai}</dd>
+          </div>
+        </dl>
+        {canEdit ? (
+          <div className={styles.infoActions}>
+            <button
+              type="button"
+              className={styles.primaryButton}
+              onClick={() => setEditing(true)}
+            >
+              Edit informasi
+            </button>
+          </div>
+        ) : (
+          <p className={styles.note}>
+            Hanya Pemilik yang dapat mengubah informasi usaha.
+          </p>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <form action={formAction} className={styles.form} noValidate>
+      {state.error ? (
+        <p className={styles.error} role="alert">
+          {state.error}
+        </p>
+      ) : null}
+
+      <div className={styles.field}>
+        <label className={styles.label} htmlFor="usaha-nama">
+          Nama usaha
+        </label>
+        <input
+          id="usaha-nama"
+          name="nama"
+          type="text"
+          className={styles.input}
+          required
+          maxLength={120}
+          defaultValue={state.nama ?? nama}
+        />
+      </div>
+
+      <div className={styles.row}>
+        <div className={styles.field}>
+          <label className={styles.label} htmlFor="usaha-jenis">
+            Jenis usaha
+          </label>
+          <select
+            id="usaha-jenis"
+            name="jenis_usaha"
+            className={styles.input}
+            defaultValue={state.jenis ?? jenis}
+          >
+            {JENIS_USAHA.map((value) => (
+              <option key={value} value={value}>
+                {JENIS_USAHA_LABELS[value]}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className={styles.field}>
+          <label className={styles.label} htmlFor="usaha-tahun">
+            Tahun mulai
+          </label>
+          <select
+            id="usaha-tahun"
+            name="tahun_mulai"
+            className={styles.input}
+            defaultValue={String(state.tahunMulai ?? tahunMulai)}
+          >
+            {tahunOptions.map((tahun) => (
+              <option key={tahun} value={tahun}>
+                {tahun}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      <p className={styles.hint}>
+        Bagan akun yang sudah ada tidak berubah saat jenis usaha diubah.
+      </p>
+
+      <div className={styles.formActions}>
+        <button
+          type="submit"
+          className={styles.primaryButton}
+          disabled={pending}
+          aria-busy={pending}
+        >
+          {pending ? "Menyimpan..." : "Simpan perubahan"}
+        </button>
+        <button
+          type="button"
+          className={styles.ghostButton}
+          onClick={() => setEditing(false)}
+          disabled={pending}
+        >
+          Batal
+        </button>
+      </div>
+    </form>
+  );
+}

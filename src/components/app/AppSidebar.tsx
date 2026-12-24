@@ -14,6 +14,7 @@ const LINKS = [
   { href: "/transaksi", label: "Transaksi" },
   { href: "/laporan", label: "Laporan" },
   { href: "/akun", label: "Bagan Akun" },
+  { href: "/pengaturan", label: "Pengaturan" },
 ];
 
 type SidebarBodyProps = {
