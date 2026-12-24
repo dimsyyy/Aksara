@@ -4,7 +4,11 @@ import { Suspense } from "react";
 import { PeriodeFilter } from "@/components/dashboard/PeriodeFilter";
 import { PrintButton } from "@/components/laporan/PrintButton";
 import { requireActiveUsaha } from "@/lib/active-usaha";
-import { formatRupiah, formatTanggalPendek } from "@/lib/format";
+import {
+  formatRupiah,
+  formatTanggalPanjang,
+  formatTanggalPendek,
+} from "@/lib/format";
 import { getLaporan } from "@/lib/laporan";
 import { getPeriodeGroups, resolvePeriode } from "@/lib/periode";
 import { ROLE_LABELS } from "@/lib/roles";
@@ -14,6 +18,7 @@ import styles from "./laporan.module.css";
 const JENIS_LAPORAN = [
   { key: "neraca-saldo", label: "Neraca Saldo" },
   { key: "laba-rugi", label: "Laba Rugi" },
+  { key: "posisi-keuangan", label: "Posisi Keuangan" },
   { key: "arus-kas", label: "Arus Kas" },
 ] as const;
 
@@ -96,9 +101,14 @@ async function LaporanContent({
   );
   const periodeGroups = getPeriodeGroups(usaha.tahunMulai, now);
   const data = await getLaporan(usaha.id, range);
-  const { neraca, labaRugi, arusKas } = data;
+  const { neraca, labaRugi, arusKas, posisiKeuangan } = data;
   const adaLabaRugi =
     labaRugi.pendapatan.length > 0 || labaRugi.beban.length > 0;
+  const adaPosisiKeuangan =
+    posisiKeuangan.aset.length > 0 ||
+    posisiKeuangan.kewajiban.length > 0 ||
+    posisiKeuangan.ekuitas.length > 0 ||
+    Math.abs(posisiKeuangan.labaBerjalan) >= 0.005;
 
   return (
     <main className={styles.main}>
@@ -315,6 +325,137 @@ async function LaporanContent({
               <p className={styles.emptyTitle}>Belum ada pendapatan atau beban</p>
               <p className={styles.emptyCopy}>
                 Catat penjualan, modal, pembelian, atau beban pada periode ini.
+              </p>
+            </div>
+          )}
+        </section>
+        )}
+
+        {jenis === "posisi-keuangan" && (
+        <section className={styles.card} aria-labelledby="posisi-title">
+          <div className={styles.cardHeader}>
+            <div>
+              <h2 id="posisi-title" className={styles.cardTitle}>
+                Posisi Keuangan
+              </h2>
+              <p className={styles.cardSub}>
+                Aset, kewajiban, dan ekuitas per{" "}
+                {formatTanggalPanjang(range.end)}
+              </p>
+            </div>
+            <span className={styles.resultTag}>
+              {posisiKeuangan.seimbang ? "Seimbang" : "Tidak seimbang"}
+            </span>
+          </div>
+
+          {adaPosisiKeuangan ? (
+            <div className={styles.tableWrap}>
+              <table className={styles.table}>
+                <thead>
+                  <tr>
+                    <th scope="col">Kode</th>
+                    <th scope="col">Akun</th>
+                    <th scope="col" className={styles.num}>
+                      Jumlah
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr className={styles.groupRow}>
+                    <td colSpan={3}>Aset</td>
+                  </tr>
+                  {posisiKeuangan.aset.map((row) => (
+                    <tr key={row.kode}>
+                      <td className={styles.kode}>{row.kode}</td>
+                      <td className={styles.akun}>{row.nama}</td>
+                      <td
+                        className={`${styles.num} ${
+                          row.jumlah < 0 ? styles.negatif : ""
+                        }`}
+                      >
+                        {formatRupiah(row.jumlah)}
+                      </td>
+                    </tr>
+                  ))}
+                  <tr className={styles.subtotalRow}>
+                    <td colSpan={2}>Total Aset</td>
+                    <td className={styles.num}>
+                      {formatRupiah(posisiKeuangan.totalAset)}
+                    </td>
+                  </tr>
+
+                  <tr className={styles.groupRow}>
+                    <td colSpan={3}>Kewajiban</td>
+                  </tr>
+                  {posisiKeuangan.kewajiban.map((row) => (
+                    <tr key={row.kode}>
+                      <td className={styles.kode}>{row.kode}</td>
+                      <td className={styles.akun}>{row.nama}</td>
+                      <td
+                        className={`${styles.num} ${
+                          row.jumlah < 0 ? styles.negatif : ""
+                        }`}
+                      >
+                        {formatRupiah(row.jumlah)}
+                      </td>
+                    </tr>
+                  ))}
+                  <tr className={styles.subtotalRow}>
+                    <td colSpan={2}>Total Kewajiban</td>
+                    <td className={styles.num}>
+                      {formatRupiah(posisiKeuangan.totalKewajiban)}
+                    </td>
+                  </tr>
+
+                  <tr className={styles.groupRow}>
+                    <td colSpan={3}>Ekuitas</td>
+                  </tr>
+                  {posisiKeuangan.ekuitas.map((row) => (
+                    <tr key={row.kode}>
+                      <td className={styles.kode}>{row.kode}</td>
+                      <td className={styles.akun}>{row.nama}</td>
+                      <td
+                        className={`${styles.num} ${
+                          row.jumlah < 0 ? styles.negatif : ""
+                        }`}
+                      >
+                        {formatRupiah(row.jumlah)}
+                      </td>
+                    </tr>
+                  ))}
+                  <tr>
+                    <td className={styles.kode}>-</td>
+                    <td className={styles.akun}>Laba (Rugi) Berjalan</td>
+                    <td
+                      className={`${styles.num} ${
+                        posisiKeuangan.labaBerjalan < 0 ? styles.negatif : ""
+                      }`}
+                    >
+                      {formatRupiah(posisiKeuangan.labaBerjalan)}
+                    </td>
+                  </tr>
+                  <tr className={styles.subtotalRow}>
+                    <td colSpan={2}>Total Ekuitas</td>
+                    <td className={styles.num}>
+                      {formatRupiah(posisiKeuangan.totalEkuitas)}
+                    </td>
+                  </tr>
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <td colSpan={2}>Total Kewajiban dan Ekuitas</td>
+                    <td className={styles.num}>
+                      {formatRupiah(posisiKeuangan.totalKewajibanEkuitas)}
+                    </td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          ) : (
+            <div className={styles.empty}>
+              <p className={styles.emptyTitle}>Belum ada posisi keuangan</p>
+              <p className={styles.emptyCopy}>
+                Catat saldo awal atau transaksi agar posisi keuangan terisi.
               </p>
             </div>
           )}

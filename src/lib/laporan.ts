@@ -53,6 +53,17 @@ export type LaporanData = {
     kasAkhir: number;
     movements: ArusKasMovement[];
   };
+  posisiKeuangan: {
+    aset: LaporanAkunRow[];
+    kewajiban: LaporanAkunRow[];
+    ekuitas: LaporanAkunRow[];
+    labaBerjalan: number;
+    totalAset: number;
+    totalKewajiban: number;
+    totalEkuitas: number;
+    totalKewajibanEkuitas: number;
+    seimbang: boolean;
+  };
 };
 
 function round2(value: number) {
@@ -63,7 +74,7 @@ export async function getLaporan(
   usahaId: number,
   range: PeriodeRange,
 ): Promise<LaporanData> {
-  const [mutasiRows, kasAwalRows, movementRows] = await Promise.all([
+  const [mutasiRows, kasAwalRows, movementRows, posisiRows] = await Promise.all([
     pool.query<RowDataPacket[]>(
       `SELECT
          a.id,
@@ -104,6 +115,21 @@ export async function getLaporan(
        HAVING masuk > 0 OR keluar > 0
        ORDER BY j.tanggal ASC, j.id ASC`,
       [usahaId, range.start, range.end],
+    ),
+    pool.query<RowDataPacket[]>(
+      `SELECT
+         a.kode,
+         a.nama,
+         a.tipe,
+         COALESCE(SUM(jl.debit), 0) AS debit,
+         COALESCE(SUM(jl.kredit), 0) AS kredit
+       FROM jurnal_baris jl
+       JOIN jurnal j ON j.id = jl.jurnal_id
+       JOIN akun a ON a.id = jl.akun_id AND a.usaha_id = j.usaha_id
+       WHERE j.usaha_id = ? AND j.tanggal <= ?
+       GROUP BY a.kode, a.nama, a.tipe
+       ORDER BY a.kode ASC`,
+      [usahaId, range.end],
     ),
   ]);
 
@@ -174,6 +200,42 @@ export async function getLaporan(
   );
   const kasAkhir = round2(kasAwal + masuk - keluar);
 
+  const aset: LaporanAkunRow[] = [];
+  const kewajiban: LaporanAkunRow[] = [];
+  const ekuitas: LaporanAkunRow[] = [];
+  let totalPendapatanSemua = 0;
+  let totalBebanSemua = 0;
+  for (const row of posisiRows[0]) {
+    const kode = String(row.kode);
+    const nama = String(row.nama);
+    const tipe = String(row.tipe);
+    const debit = Number(row.debit ?? 0);
+    const kredit = Number(row.kredit ?? 0);
+    if (tipe === "aset") {
+      const jumlah = round2(debit - kredit);
+      if (Math.abs(jumlah) >= 0.005) aset.push({ kode, nama, jumlah });
+    } else if (tipe === "kewajiban") {
+      const jumlah = round2(kredit - debit);
+      if (Math.abs(jumlah) >= 0.005) kewajiban.push({ kode, nama, jumlah });
+    } else if (tipe === "ekuitas") {
+      const jumlah = round2(kredit - debit);
+      if (Math.abs(jumlah) >= 0.005) ekuitas.push({ kode, nama, jumlah });
+    } else if (tipe === "pendapatan") {
+      totalPendapatanSemua += kredit - debit;
+    } else if (tipe === "beban") {
+      totalBebanSemua += debit - kredit;
+    }
+  }
+  const labaBerjalan = round2(totalPendapatanSemua - totalBebanSemua);
+  const totalAset = round2(aset.reduce((sum, item) => sum + item.jumlah, 0));
+  const totalKewajiban = round2(
+    kewajiban.reduce((sum, item) => sum + item.jumlah, 0),
+  );
+  const totalEkuitas = round2(
+    ekuitas.reduce((sum, item) => sum + item.jumlah, 0) + labaBerjalan,
+  );
+  const totalKewajibanEkuitas = round2(totalKewajiban + totalEkuitas);
+
   return {
     neraca: { rows: neracaRows, totalDebit, totalKredit },
     labaRugi: {
@@ -184,5 +246,16 @@ export async function getLaporan(
       labaRugi,
     },
     arusKas: { kasAwal, masuk, keluar, kasAkhir, movements },
+    posisiKeuangan: {
+      aset,
+      kewajiban,
+      ekuitas,
+      labaBerjalan,
+      totalAset,
+      totalKewajiban,
+      totalEkuitas,
+      totalKewajibanEkuitas,
+      seimbang: Math.abs(totalAset - totalKewajibanEkuitas) < 0.005,
+    },
   };
 }
