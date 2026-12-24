@@ -1,6 +1,5 @@
 import { Suspense } from "react";
-import { AppHeader } from "@/components/app/AppHeader";
-import { AppNav } from "@/components/app/AppNav";
+import { AppShell } from "@/components/app/AppShell";
 import { FinanceBackdrop } from "@/components/layout/FinanceBackdrop";
 import { KeuanganChart } from "@/components/dashboard/KeuanganChart";
 import { requireActiveUsaha } from "@/lib/active-usaha";
@@ -40,12 +39,10 @@ async function DashboardContent({
   return (
     <div className={styles.page}>
       <FinanceBackdrop />
-      <AppHeader
+      <AppShell
         user={session}
         usaha={{ nama: usaha.nama, role: usaha.role }}
-      />
-      <AppNav />
-
+      >
       <main className={styles.main}>
         <header className={styles.heading}>
           <div className={styles.headingText}>
@@ -206,6 +203,7 @@ async function DashboardContent({
           </section>
         </div>
       </main>
+      </AppShell>
     </div>
   );
 }

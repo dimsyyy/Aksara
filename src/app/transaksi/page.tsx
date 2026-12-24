@@ -1,6 +1,5 @@
 import { Suspense } from "react";
-import { AppHeader } from "@/components/app/AppHeader";
-import { AppNav } from "@/components/app/AppNav";
+import { AppShell } from "@/components/app/AppShell";
 import { FinanceBackdrop } from "@/components/layout/FinanceBackdrop";
 import { DeleteTransaksiButton } from "@/components/transaksi/DeleteTransaksiButton";
 import { TransaksiForm } from "@/components/transaksi/TransaksiForm";
@@ -36,12 +35,10 @@ async function TransaksiContent() {
   return (
     <div className={styles.page}>
       <FinanceBackdrop />
-      <AppHeader
+      <AppShell
         user={session}
         usaha={{ nama: usaha.nama, role: usaha.role }}
-      />
-      <AppNav />
-
+      >
       <main className={styles.main}>
         <header className={styles.heading}>
           <p className={styles.eyebrow}>
@@ -139,6 +136,7 @@ async function TransaksiContent() {
           </section>
         </div>
       </main>
+      </AppShell>
     </div>
   );
 }

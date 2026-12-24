@@ -1,6 +1,5 @@
 import { Suspense } from "react";
-import { AppHeader } from "@/components/app/AppHeader";
-import { AppNav } from "@/components/app/AppNav";
+import { AppShell } from "@/components/app/AppShell";
 import { FinanceBackdrop } from "@/components/layout/FinanceBackdrop";
 import { requireActiveUsaha } from "@/lib/active-usaha";
 import { listAkunByUsaha } from "@/lib/akun";
@@ -33,12 +32,10 @@ async function AkunContent() {
   return (
     <div className={styles.page}>
       <FinanceBackdrop />
-      <AppHeader
+      <AppShell
         user={session}
         usaha={{ nama: usaha.nama, role: usaha.role }}
-      />
-      <AppNav />
-
+      >
       <main className={styles.main}>
         <header className={styles.heading}>
           <p className={styles.eyebrow}>
@@ -114,6 +111,7 @@ async function AkunContent() {
           </section>
         )}
       </main>
+      </AppShell>
     </div>
   );
 }
