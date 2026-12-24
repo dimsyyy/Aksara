@@ -2,12 +2,14 @@
 
 import { useActionState, useState } from "react";
 import {
+  hapusAsetAction,
   hapusBankAction,
   hapusBarangAction,
   hapusKategoriAction,
   type HapusMasterState,
 } from "@/app/actions/data-master";
 import { JENIS_KATEGORI_LABELS } from "@/lib/data-meta";
+import { formatRupiah, formatTanggalPendek } from "@/lib/format";
 import styles from "@/app/(app)/data/data.module.css";
 import {
   MasterForm,
@@ -21,13 +23,8 @@ const DELETE_ACTIONS = {
   bank: hapusBankAction,
   kategori: hapusKategoriAction,
   barang: hapusBarangAction,
+  aset: hapusAsetAction,
 };
-
-const RUPIAH = new Intl.NumberFormat("id-ID", {
-  style: "currency",
-  currency: "IDR",
-  maximumFractionDigits: 0,
-});
 
 function getDetail(jenis: MasterJenis, item: MasterRecord) {
   if (jenis === "bank") {
@@ -41,7 +38,19 @@ function getDetail(jenis: MasterJenis, item: MasterRecord) {
       ? JENIS_KATEGORI_LABELS[item.jenisKategori]
       : "Belum ada jenis";
   }
-  const harga = item.harga ? RUPIAH.format(item.harga) : "";
+  if (jenis === "aset") {
+    const detail = [
+      item.tanggalPerolehan
+        ? formatTanggalPendek(item.tanggalPerolehan)
+        : "",
+      item.hargaPerolehan ? formatRupiah(item.hargaPerolehan) : "",
+      item.keterangan ?? "",
+    ]
+      .filter(Boolean)
+      .join(" · ");
+    return detail || "Belum ada detail aset";
+  }
+  const harga = item.harga ? formatRupiah(item.harga) : "";
   return [item.satuan, harga].filter(Boolean).join(" · ") || "Belum ada detail";
 }
 

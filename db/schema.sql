@@ -85,6 +85,20 @@ CREATE TABLE barang (
   CONSTRAINT fk_barang_usaha FOREIGN KEY (usaha_id) REFERENCES usaha (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE aset (
+  id int unsigned NOT NULL AUTO_INCREMENT,
+  usaha_id int unsigned NOT NULL,
+  nama varchar(120) NOT NULL,
+  tanggal_perolehan date NOT NULL,
+  harga_perolehan decimal(15,2) NOT NULL DEFAULT 0,
+  keterangan varchar(255) DEFAULT NULL,
+  created_at timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_aset_usaha (usaha_id, nama),
+  CONSTRAINT fk_aset_usaha FOREIGN KEY (usaha_id) REFERENCES usaha (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE akun (
   id int unsigned NOT NULL AUTO_INCREMENT,
   usaha_id int unsigned NOT NULL,

@@ -6,6 +6,8 @@ export const JENIS_DATA = [
   "bank",
   "kategori",
   "barang",
+  "aset",
+  "saldo_awal",
 ] as const;
 export type JenisData = (typeof JENIS_DATA)[number];
 
@@ -15,6 +17,8 @@ export const JENIS_DATA_LABELS: Record<JenisData, string> = {
   bank: "Bank",
   kategori: "Kategori",
   barang: "Barang",
+  aset: "Aset",
+  saldo_awal: "Saldo Awal",
 };
 
 export const JENIS_KATEGORI = ["pendapatan", "beban"] as const;
@@ -45,13 +49,23 @@ export type Barang = {
   harga: number;
 };
 
+export type Aset = {
+  id: number;
+  nama: string;
+  tanggalPerolehan: string;
+  hargaPerolehan: number;
+  keterangan: string;
+};
+
 export function isJenisData(value: unknown): value is JenisData {
   return (
     value === "pelanggan" ||
     value === "supplier" ||
     value === "bank" ||
     value === "kategori" ||
-    value === "barang"
+    value === "barang" ||
+    value === "aset" ||
+    value === "saldo_awal"
   );
 }
 

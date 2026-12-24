@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
+import { createAset, deleteAset, updateAset } from "@/lib/aset";
 import { createBank, deleteBank, updateBank } from "@/lib/bank";
 import { createBarang, deleteBarang, updateBarang } from "@/lib/barang";
 import {
@@ -39,6 +40,15 @@ export type BarangFormState = {
   nama?: string;
   satuan?: string;
   harga?: string;
+};
+
+export type AsetFormState = {
+  error?: string;
+  success?: string;
+  nama?: string;
+  tanggalPerolehan?: string;
+  hargaPerolehan?: string;
+  keterangan?: string;
 };
 
 export type HapusMasterState = {
@@ -298,4 +308,108 @@ export async function hapusBarangAction(
 
   revalidatePath("/data");
   return { success: "Data barang dihapus." };
+}
+
+function isValidTanggal(value: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(year, month - 1, day);
+  return (
+    date.getFullYear() === year &&
+    date.getMonth() === month - 1 &&
+    date.getDate() === day
+  );
+}
+
+export async function simpanAsetAction(
+  _previousState: AsetFormState,
+  formData: FormData,
+): Promise<AsetFormState> {
+  const usaha = await requireUsaha();
+  const { isEdit, id, valid } = readEditId(formData);
+  const nama = readText(formData, "nama");
+  const tanggalPerolehan = readText(formData, "tanggal_perolehan");
+  const hargaRaw = readText(formData, "harga_perolehan");
+  const keterangan = readText(formData, "keterangan");
+  const values: AsetFormState = {
+    nama: nama || undefined,
+    tanggalPerolehan: tanggalPerolehan || undefined,
+    hargaPerolehan: hargaRaw || undefined,
+    keterangan: keterangan || undefined,
+  };
+  const fail = (error: string): AsetFormState => ({ ...values, error });
+
+  if (!valid) return fail("Data aset tidak ditemukan.");
+  if (nama.length < 2 || nama.length > 120) {
+    return fail("Nama aset harus 2 sampai 120 karakter.");
+  }
+  if (!isValidTanggal(tanggalPerolehan)) {
+    return fail("Tanggal perolehan belum benar.");
+  }
+  if (!HARGA_PATTERN.test(hargaRaw)) {
+    return fail("Harga perolehan harus berupa angka bulat lebih dari 0.");
+  }
+  const hargaPerolehan = Number(hargaRaw);
+  if (
+    !Number.isSafeInteger(hargaPerolehan) ||
+    hargaPerolehan <= 0 ||
+    hargaPerolehan > MAKS_HARGA
+  ) {
+    return fail("Harga perolehan harus lebih dari 0 dan tidak lebih dari 999.999.999.999.");
+  }
+  if (keterangan.length > 255) {
+    return fail("Keterangan maksimal 255 karakter.");
+  }
+
+  try {
+    if (isEdit) {
+      const updated = await updateAset(
+        usaha.id,
+        id as number,
+        nama,
+        tanggalPerolehan,
+        hargaPerolehan,
+        keterangan,
+      );
+      if (!updated) return fail("Data aset tidak ditemukan.");
+    } else {
+      await createAset(
+        usaha.id,
+        nama,
+        tanggalPerolehan,
+        hargaPerolehan,
+        keterangan,
+      );
+    }
+  } catch (error) {
+    console.error("Gagal menyimpan data aset:", error);
+    return fail("Terjadi kendala saat menyimpan data aset. Coba lagi.");
+  }
+
+  revalidatePath("/data");
+  return {
+    success: isEdit ? "Data aset diperbarui." : `Aset ${nama} ditambahkan.`,
+  };
+}
+
+export async function hapusAsetAction(
+  _previousState: HapusMasterState,
+  formData: FormData,
+): Promise<HapusMasterState> {
+  const usaha = await requireUsaha();
+  const { isEdit, id, valid } = readEditId(formData);
+  if (!isEdit || !valid) return { error: "Data aset tidak ditemukan." };
+
+  try {
+    const deleted = await deleteAset(usaha.id, id as number);
+    if (!deleted) return { error: "Data aset tidak ditemukan." };
+  } catch (error) {
+    console.error("Gagal menghapus data aset:", error);
+    return {
+      error: "Terjadi kendala saat menghapus data aset. Coba lagi.",
+    };
+  }
+
+  revalidatePath("/data");
+  return { success: "Data aset dihapus." };
 }

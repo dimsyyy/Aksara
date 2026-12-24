@@ -2,9 +2,11 @@
 
 import { useActionState, useRef } from "react";
 import {
+  simpanAsetAction,
   simpanBankAction,
   simpanBarangAction,
   simpanKategoriAction,
+  type AsetFormState,
   type BankFormState,
   type BarangFormState,
   type KategoriFormState,
@@ -16,7 +18,7 @@ import {
 } from "@/lib/data-meta";
 import styles from "@/app/(app)/data/data.module.css";
 
-export type MasterJenis = "bank" | "kategori" | "barang";
+export type MasterJenis = "bank" | "kategori" | "barang" | "aset";
 
 export type MasterRecord = {
   id: number;
@@ -26,6 +28,9 @@ export type MasterRecord = {
   jenisKategori?: JenisKategori;
   satuan?: string;
   harga?: number;
+  tanggalPerolehan?: string;
+  hargaPerolehan?: number;
+  keterangan?: string;
 };
 
 type MasterFormState = {
@@ -37,6 +42,9 @@ type MasterFormState = {
   jenis?: JenisKategori;
   satuan?: string;
   harga?: string;
+  tanggalPerolehan?: string;
+  hargaPerolehan?: string;
+  keterangan?: string;
 };
 
 type SaveAction = (
@@ -51,6 +59,8 @@ const SAVE_ACTIONS: Record<MasterJenis, SaveAction> = {
     simpanKategoriAction(previousState as KategoriFormState, formData),
   barang: (previousState, formData) =>
     simpanBarangAction(previousState as BarangFormState, formData),
+  aset: (previousState, formData) =>
+    simpanAsetAction(previousState as AsetFormState, formData),
 };
 
 const INITIAL_STATE: MasterFormState = {};
@@ -59,6 +69,7 @@ const PLACEHOLDERS: Record<MasterJenis, { nama: string; kedua: string }> = {
   bank: { nama: "Contoh: Bank Mandiri", kedua: "Contoh: 1234567890" },
   kategori: { nama: "Contoh: Penjualan", kedua: "" },
   barang: { nama: "Contoh: Pupuk Urea", kedua: "Contoh: kg" },
+  aset: { nama: "Contoh: Mesin Traktor", kedua: "" },
 };
 
 export function MasterForm({
@@ -102,7 +113,9 @@ export function MasterForm({
       ? "Nama bank"
       : jenis === "kategori"
         ? "Nama kategori"
-        : `Nama ${labelLower}`;
+        : jenis === "aset"
+          ? "Nama aset"
+          : `Nama ${labelLower}`;
 
   return (
     <form ref={formRef} action={action} className={styles.form} noValidate>
@@ -236,6 +249,71 @@ export function MasterForm({
             />
           </div>
         </div>
+      ) : null}
+
+      {jenis === "aset" ? (
+        <>
+          <div className={styles.row}>
+            <div className={styles.field}>
+              <label
+                className={styles.label}
+                htmlFor={`master-tanggal${idSuffix}`}
+              >
+                Tanggal perolehan
+              </label>
+              <input
+                id={`master-tanggal${idSuffix}`}
+                name="tanggal_perolehan"
+                type="date"
+                className={styles.input}
+                required
+                defaultValue={
+                  state.tanggalPerolehan ?? record?.tanggalPerolehan ?? ""
+                }
+              />
+            </div>
+            <div className={styles.field}>
+              <label
+                className={styles.label}
+                htmlFor={`master-harga-perolehan${idSuffix}`}
+              >
+                Harga perolehan
+              </label>
+              <input
+                id={`master-harga-perolehan${idSuffix}`}
+                name="harga_perolehan"
+                type="number"
+                inputMode="numeric"
+                min={1}
+                step={1}
+                className={styles.input}
+                required
+                placeholder="Contoh: 15000000"
+                defaultValue={
+                  state.hargaPerolehan ??
+                  (record?.hargaPerolehan ? String(record.hargaPerolehan) : "")
+                }
+              />
+            </div>
+          </div>
+          <div className={styles.field}>
+            <label
+              className={styles.label}
+              htmlFor={`master-keterangan${idSuffix}`}
+            >
+              Keterangan
+            </label>
+            <input
+              id={`master-keterangan${idSuffix}`}
+              name="keterangan"
+              type="text"
+              className={styles.input}
+              maxLength={255}
+              placeholder="Opsional"
+              defaultValue={state.keterangan ?? record?.keterangan ?? ""}
+            />
+          </div>
+        </>
       ) : null}
 
       <div className={styles.formActions}>
