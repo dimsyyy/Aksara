@@ -375,6 +375,11 @@
   background: var(--field-bg-hover);
 }
 
+.input:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
 .input:focus-visible {
   background: var(--field-bg-hover);
   box-shadow: var(--field-ring), var(--focus-ring);

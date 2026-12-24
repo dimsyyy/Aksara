@@ -29,7 +29,10 @@ import { listKontak } from "@/lib/kontak";
 import { JENIS_KONTAK_DESCRIPTIONS, type Kontak } from "@/lib/kontak-meta";
 import { formatTanggalPanjang } from "@/lib/format";
 import { ROLE_LABELS } from "@/lib/roles";
-import { getSaldoAwal } from "@/lib/saldo-awal";
+import {
+  getSaldoAwal,
+  hasTransaksiSelainSaldoAwal,
+} from "@/lib/saldo-awal";
 import {
   formatMulaiUsaha,
   getTanggalSaldoAwal,
@@ -77,6 +80,7 @@ async function DataContent({
   let items: MasterRecord[] = [];
   let akunNeraca: Akun[] = [];
   let saldoAwal: Record<number, number> = {};
+  let saldoTerkunci = false;
 
   if (kontakJenis) {
     kontak = await listKontak(usaha.id, kontakJenis);
@@ -109,12 +113,14 @@ async function DataContent({
       keterangan: item.keterangan,
     }));
   } else if (isSaldoAwal) {
-    const [akun, tersimpan] = await Promise.all([
+    const [akun, tersimpan, terkunci] = await Promise.all([
       listAkunByUsaha(usaha.id),
       getSaldoAwal(usaha.id),
+      hasTransaksiSelainSaldoAwal(usaha.id),
     ]);
     akunNeraca = akun.filter((item) => TIPE_NERACA.has(item.tipe));
     saldoAwal = tersimpan;
+    saldoTerkunci = terkunci;
   }
 
   const label =
@@ -190,6 +196,7 @@ async function DataContent({
               key={`${usaha.tahunMulai}-${usaha.bulanMulai}`}
               akun={akunNeraca}
               initial={saldoAwal}
+              terkunci={saldoTerkunci}
             />
           ) : (
             <>

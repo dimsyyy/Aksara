@@ -34,16 +34,35 @@ export async function getSaldoAwal(
   return saldo;
 }
 
+export async function hasTransaksiSelainSaldoAwal(
+  usahaId: number,
+): Promise<boolean> {
+  const [rows] = await pool.query<RowDataPacket[]>(
+    "SELECT id FROM jurnal WHERE usaha_id = ? AND nomor <> ? LIMIT 1",
+    [usahaId, NOMOR_JURNAL_SALDO_AWAL],
+  );
+  return rows.length > 0;
+}
+
 export async function saveSaldoAwal(input: {
   usahaId: number;
   userId: number;
   tanggal: string;
   baris: SaldoAwalBaris[];
-}): Promise<void> {
+}): Promise<boolean> {
   const connection = await pool.getConnection();
 
   try {
     await connection.beginTransaction();
+
+    const [existing] = await connection.query<RowDataPacket[]>(
+      "SELECT id FROM jurnal WHERE usaha_id = ? AND nomor <> ? LIMIT 1 FOR UPDATE",
+      [input.usahaId, NOMOR_JURNAL_SALDO_AWAL],
+    );
+    if (existing.length > 0) {
+      await connection.rollback();
+      return false;
+    }
 
     await connection.query(
       "DELETE FROM jurnal WHERE usaha_id = ? AND nomor = ?",
@@ -79,6 +98,7 @@ export async function saveSaldoAwal(input: {
     }
 
     await connection.commit();
+    return true;
   } catch (error) {
     await connection.rollback();
     throw error;

@@ -5,7 +5,11 @@ import { redirect } from "next/navigation";
 import { listAkunByUsaha } from "@/lib/akun";
 import { getSession } from "@/lib/auth";
 import { formatRupiah } from "@/lib/format";
-import { saveSaldoAwal, type SaldoAwalBaris } from "@/lib/saldo-awal";
+import {
+  hasTransaksiSelainSaldoAwal,
+  saveSaldoAwal,
+  type SaldoAwalBaris,
+} from "@/lib/saldo-awal";
 import { getUsahaMembership } from "@/lib/usaha";
 import { getTanggalSaldoAwal } from "@/lib/usaha-meta";
 
@@ -17,6 +21,8 @@ export type SaldoAwalFormState = {
 const SALDO_PATTERN = /^\d{1,12}$/;
 const MAKS_SALDO = 999_999_999_999;
 const TIPE_NERACA = new Set(["aset", "kewajiban", "ekuitas"]);
+const PESAN_TERKUNCI =
+  "Saldo awal terkunci karena sudah ada transaksi tercatat. Hapus semua transaksi terlebih dahulu untuk mengubah saldo awal.";
 
 function readText(formData: FormData, key: string) {
   const value = formData.get(key);
@@ -33,6 +39,10 @@ export async function simpanSaldoAwalAction(
 
   const usaha = await getUsahaMembership(session.id, session.activeUsahaId);
   if (!usaha) redirect("/usaha");
+
+  if (await hasTransaksiSelainSaldoAwal(usaha.id)) {
+    return { error: PESAN_TERKUNCI };
+  }
 
   const akun = (await listAkunByUsaha(usaha.id)).filter((item) =>
     TIPE_NERACA.has(item.tipe),
@@ -75,12 +85,13 @@ export async function simpanSaldoAwalAction(
   }
 
   try {
-    await saveSaldoAwal({
+    const tersimpan = await saveSaldoAwal({
       usahaId: usaha.id,
       userId: session.id,
       tanggal: getTanggalSaldoAwal(usaha.tahunMulai, usaha.bulanMulai),
       baris,
     });
+    if (!tersimpan) return { error: PESAN_TERKUNCI };
   } catch (error) {
     console.error("Gagal menyimpan saldo awal:", error);
     return {

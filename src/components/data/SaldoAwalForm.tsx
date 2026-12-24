@@ -13,9 +13,11 @@ const INITIAL_STATE: SaldoAwalFormState = {};
 export function SaldoAwalForm({
   akun,
   initial,
+  terkunci,
 }: {
   akun: Akun[];
   initial: Record<number, number>;
+  terkunci: boolean;
 }) {
   const [state, action, pending] = useActionState(
     simpanSaldoAwalAction,
@@ -42,6 +44,12 @@ export function SaldoAwalForm({
           {state.success}
         </p>
       ) : null}
+      {terkunci ? (
+        <p className={styles.note} role="status">
+          Saldo awal terkunci karena sudah ada transaksi tercatat. Hapus semua
+          transaksi terlebih dahulu untuk mengubah saldo awal.
+        </p>
+      ) : null}
 
       <div className={styles.saldoList}>
         {akun.map((item) => (
@@ -66,6 +74,7 @@ export function SaldoAwalForm({
               aria-label={`Saldo awal ${item.nama}`}
               placeholder="0"
               value={nilai[item.id] ?? ""}
+              disabled={terkunci}
               onChange={(event) =>
                 setNilai((previous) => ({
                   ...previous,
@@ -81,10 +90,14 @@ export function SaldoAwalForm({
         <button
           type="submit"
           className={styles.primaryButton}
-          disabled={pending}
+          disabled={pending || terkunci}
           aria-busy={pending}
         >
-          {pending ? "Menyimpan..." : "Simpan saldo awal"}
+          {terkunci
+            ? "Saldo awal terkunci"
+            : pending
+              ? "Menyimpan..."
+              : "Simpan saldo awal"}
         </button>
       </div>
     </form>
