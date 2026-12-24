@@ -37,7 +37,7 @@ export function TransaksiItem({
 
     return (
       <li className={`${styles.item} ${styles.itemEditing}`}>
-        <div className={styles.editBox}>
+        <div className={styles.editBox} data-print-hide>
           <div className={styles.editHeader}>
             <p className={styles.itemTitle}>Edit {item.nomor}</p>
             <button
@@ -74,7 +74,7 @@ export function TransaksiItem({
           {item.arah === "masuk" ? "+" : item.arah === "keluar" ? "−" : ""}
           {formatRupiah(item.nominal)}
         </span>
-        <div className={styles.itemActions}>
+        <div className={styles.itemActions} data-print-hide>
           {edit ? (
             <button
               type="button"

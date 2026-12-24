@@ -3,7 +3,9 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { PeriodeFilter } from "@/components/dashboard/PeriodeFilter";
 import { PrintButton } from "@/components/laporan/PrintButton";
+import { TransaksiItem } from "@/components/transaksi/TransaksiItem";
 import { requireActiveUsaha } from "@/lib/active-usaha";
+import { listAkunByUsaha } from "@/lib/akun";
 import {
   formatRupiah,
   formatTanggalPanjang,
@@ -12,8 +14,12 @@ import {
 import { getLaporan } from "@/lib/laporan";
 import { getPeriodeGroups, resolvePeriode } from "@/lib/periode";
 import { ROLE_LABELS } from "@/lib/roles";
-import { listTransaksiByUsaha } from "@/lib/transaksi";
-import { formatMulaiUsaha, JENIS_USAHA_LABELS } from "@/lib/usaha-meta";
+import { inferTransaksiArah, listTransaksiByUsaha } from "@/lib/transaksi";
+import {
+  formatMulaiUsaha,
+  getTanggalMulaiUsaha,
+  JENIS_USAHA_LABELS,
+} from "@/lib/usaha-meta";
 import styles from "./laporan.module.css";
 
 const JENIS_LAPORAN = [
@@ -30,6 +36,13 @@ type LaporanSearchParams = Promise<{ periode?: string; jenis?: string }>;
 function resolveJenis(value: string | undefined): JenisLaporan {
   const match = JENIS_LAPORAN.find((item) => item.key === value);
   return match ? match.key : "neraca-saldo";
+}
+
+function toDateString(date: Date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
 }
 
 export async function generateMetadata({
@@ -110,6 +123,13 @@ async function LaporanContent({
           end: range.end,
         })
       : [];
+  const akun =
+    jenis === "riwayat-transaksi" ? await listAkunByUsaha(usaha.id) : [];
+  const today = toDateString(new Date());
+  const tanggalMulai = getTanggalMulaiUsaha(
+    usaha.tahunMulai,
+    usaha.bulanMulai,
+  );
   const { neraca, labaRugi, arusKas, posisiKeuangan } = data;
   const adaLabaRugi =
     labaRugi.pendapatan.length > 0 || labaRugi.beban.length > 0;
@@ -573,8 +593,8 @@ async function LaporanContent({
                 Riwayat Transaksi
               </h2>
               <p className={styles.cardSub}>
-                Transaksi pada {range.rangeLabel}. Edit transaksi tersedia di
-                menu Transaksi.
+                Transaksi pada {range.rangeLabel}. Gunakan tombol Edit untuk
+                mengubah transaksi.
               </p>
             </div>
             <span className={styles.resultTag}>
@@ -583,49 +603,26 @@ async function LaporanContent({
           </div>
 
           {transaksi.length > 0 ? (
-            <div className={styles.tableWrap}>
-              <table className={styles.table}>
-                <thead>
-                  <tr>
-                    <th scope="col">Tanggal</th>
-                    <th scope="col">Nomor</th>
-                    <th scope="col">Keterangan</th>
-                    <th scope="col">Rincian</th>
-                    <th scope="col" className={styles.num}>
-                      Nominal
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {transaksi.map((item) => (
-                    <tr key={item.id}>
-                      <td className={styles.tanggal}>
-                        {formatTanggalPendek(item.tanggal)}
-                      </td>
-                      <td className={styles.kode}>{item.nomor}</td>
-                      <td className={styles.akun}>{item.keterangan}</td>
-                      <td>{item.rincian}</td>
-                      <td
-                        className={`${styles.num} ${
-                          item.arah === "masuk"
-                            ? styles.positif
-                            : item.arah === "keluar"
-                              ? styles.negatif
-                              : ""
-                        }`}
-                      >
-                        {item.arah === "masuk"
-                          ? "+"
-                          : item.arah === "keluar"
-                            ? "−"
-                            : ""}
-                        {formatRupiah(item.nominal)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <ul className={styles.riwayatList}>
+              {transaksi.map((item) => (
+                <TransaksiItem
+                  key={item.id}
+                  item={item}
+                  akun={akun}
+                  today={today}
+                  tanggalMulai={tanggalMulai}
+                  edit={
+                    item.nomor === "SALDO-AWAL"
+                      ? null
+                      : inferTransaksiArah(
+                          akun,
+                          item.debitAkunId,
+                          item.kreditAkunId,
+                        )
+                  }
+                />
+              ))}
+            </ul>
           ) : (
             <div className={styles.empty}>
               <p className={styles.emptyTitle}>Belum ada transaksi</p>

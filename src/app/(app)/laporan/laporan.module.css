@@ -150,6 +150,13 @@
   overflow-x: auto;
 }
 
+.riwayatList {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 .table {
   width: 100%;
   min-width: 480px;

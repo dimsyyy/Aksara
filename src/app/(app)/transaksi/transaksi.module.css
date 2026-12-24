@@ -394,6 +394,22 @@
   }
 }
 
+@media print {
+  .item {
+    border-color: #b8b8b8;
+  }
+
+  .itemTitle,
+  .itemMeta,
+  .itemRincian,
+  .amount,
+  .amount.masuk,
+  .amount.keluar,
+  .amount.jurnal {
+    color: #111 !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .input,
   .submit,
