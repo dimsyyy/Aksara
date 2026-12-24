@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { PeriodeFilter } from "@/components/dashboard/PeriodeFilter";
@@ -22,6 +23,19 @@ type LaporanSearchParams = Promise<{ periode?: string; jenis?: string }>;
 function resolveJenis(value: string | undefined): JenisLaporan {
   const match = JENIS_LAPORAN.find((item) => item.key === value);
   return match ? match.key : "neraca-saldo";
+}
+
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: LaporanSearchParams;
+}): Promise<Metadata> {
+  const params = await searchParams;
+  const jenis = resolveJenis(params.jenis);
+  const label =
+    JENIS_LAPORAN.find((item) => item.key === jenis)?.label ??
+    JENIS_LAPORAN[0].label;
+  return { title: `${label} · Aksara` };
 }
 
 export default function LaporanPage({
@@ -70,6 +84,8 @@ async function LaporanContent({
 
   const params = await searchParams;
   const jenis = resolveJenis(params.jenis);
+  const laporanAktif =
+    JENIS_LAPORAN.find((item) => item.key === jenis) ?? JENIS_LAPORAN[0];
   const now = new Date();
   const range = resolvePeriode(params.periode, usaha.tahunMulai, now);
   const periodeGroups = getPeriodeGroups(usaha.tahunMulai, now);
@@ -98,7 +114,7 @@ async function LaporanContent({
             basePath="/laporan"
             extraParams={{ jenis }}
           />
-          <PrintButton />
+          <PrintButton label={laporanAktif.label} />
         </div>
       </header>
 
