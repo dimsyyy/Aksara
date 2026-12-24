@@ -1,25 +1,12 @@
 import type { ReactNode } from "react";
 import { AuthNav } from "@/components/auth/AuthNav";
+import { FinanceBackdrop } from "@/components/layout/FinanceBackdrop";
 import styles from "./auth.module.css";
 
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
     <div className={styles.page}>
-      <div className={styles.photoFrame} aria-hidden="true">
-        <picture>
-          <source
-            media="(max-width: 920px)"
-            srcSet="/images/bg-finance-potrait.webp"
-          />
-          <img
-            className={styles.photo}
-            src="/images/bg-finance-landscape.webp"
-            alt=""
-            fetchPriority="high"
-          />
-        </picture>
-      </div>
-      <div className={styles.scrim} aria-hidden="true" />
+      <FinanceBackdrop tone="auth" />
 
       <AuthNav />
 

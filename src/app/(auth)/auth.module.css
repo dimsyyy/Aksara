@@ -13,46 +13,6 @@
   background: var(--color-paper);
 }
 
-.photoFrame {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  overflow: clip;
-  background: var(--color-fog);
-}
-
-.photoFrame picture {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.photo {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 46%;
-  filter: var(--photo-filter);
-}
-
-.scrim {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  background:
-    radial-gradient(
-      ellipse 58% 72% at 22% 42%,
-      var(--scrim-fog),
-      var(--scrim-fog-soft) 78%
-    ),
-    linear-gradient(
-      to bottom,
-      var(--scrim-paper-soft) 66%,
-      var(--scrim-paper) 100%
-    );
-}
-
 .content {
   position: relative;
   z-index: 1;
@@ -126,16 +86,6 @@
 }
 
 @media (max-width: 920px) {
-  .scrim {
-    background: linear-gradient(
-      to bottom,
-      var(--scrim-fog) 0%,
-      var(--scrim-fog) 30%,
-      var(--scrim-paper-mid) 56%,
-      var(--scrim-paper) 100%
-    );
-  }
-
   .content {
     grid-template-columns: minmax(0, 1fr);
     align-items: start;

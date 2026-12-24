@@ -2,6 +2,7 @@ import { io } from "next/cache";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AppHeader } from "@/components/app/AppHeader";
+import { FinanceBackdrop } from "@/components/layout/FinanceBackdrop";
 import { CreateUsahaForm } from "@/components/usaha/CreateUsahaForm";
 import { UsahaList } from "@/components/usaha/UsahaList";
 import { getSession } from "@/lib/auth";
@@ -47,6 +48,7 @@ async function UsahaContent({
 
   return (
     <div className={styles.page}>
+      <FinanceBackdrop />
       <AppHeader user={session} />
 
       <main className={styles.main}>
@@ -113,6 +115,7 @@ async function UsahaContent({
 function UsahaFallback() {
   return (
     <div className={styles.page}>
+      <FinanceBackdrop />
       <div className={styles.fallbackBar} aria-hidden="true" />
       <main className={styles.main}>
         <div className={styles.panel}>

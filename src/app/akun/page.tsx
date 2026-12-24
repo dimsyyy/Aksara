@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { AppHeader } from "@/components/app/AppHeader";
 import { AppNav } from "@/components/app/AppNav";
+import { FinanceBackdrop } from "@/components/layout/FinanceBackdrop";
 import { requireActiveUsaha } from "@/lib/active-usaha";
 import { listAkunByUsaha } from "@/lib/akun";
 import {
@@ -31,6 +32,7 @@ async function AkunContent() {
 
   return (
     <div className={styles.page}>
+      <FinanceBackdrop />
       <AppHeader
         user={session}
         usaha={{ nama: usaha.nama, role: usaha.role }}
@@ -119,6 +121,7 @@ async function AkunContent() {
 function AkunFallback() {
   return (
     <div className={styles.page}>
+      <FinanceBackdrop />
       <div className={styles.fallbackBar} aria-hidden="true" />
       <main className={styles.main}>
         <div className={styles.empty}>

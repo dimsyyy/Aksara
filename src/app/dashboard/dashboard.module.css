@@ -2,6 +2,9 @@
  * axes: dark 17.5 268 / grotesk-sans Wix Madefor Display / cool 274 · posture: committed · contrast: pass · v2.0.0 */
 
 .page {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
   min-height: 100dvh;
   background:
     radial-gradient(

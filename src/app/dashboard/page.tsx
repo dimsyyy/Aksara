@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { AppHeader } from "@/components/app/AppHeader";
 import { AppNav } from "@/components/app/AppNav";
+import { FinanceBackdrop } from "@/components/layout/FinanceBackdrop";
 import { KeuanganChart } from "@/components/dashboard/KeuanganChart";
 import { requireActiveUsaha } from "@/lib/active-usaha";
 import { getDashboardData } from "@/lib/dashboard";
@@ -38,6 +39,7 @@ async function DashboardContent({
 
   return (
     <div className={styles.page}>
+      <FinanceBackdrop />
       <AppHeader
         user={session}
         usaha={{ nama: usaha.nama, role: usaha.role }}
@@ -211,6 +213,7 @@ async function DashboardContent({
 function DashboardFallback() {
   return (
     <div className={styles.page}>
+      <FinanceBackdrop />
       <div className={styles.fallbackBar} aria-hidden="true" />
       <main className={styles.main}>
         <div className={styles.panel}>
