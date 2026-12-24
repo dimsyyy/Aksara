@@ -85,6 +85,14 @@ export async function listAnggotaUsaha(usahaId: number): Promise<AnggotaUsaha[]>
     }));
 }
 
+export async function hasJurnalUsaha(usahaId: number): Promise<boolean> {
+  const [rows] = await pool.query<RowDataPacket[]>(
+    "SELECT id FROM jurnal WHERE usaha_id = ? LIMIT 1",
+    [usahaId],
+  );
+  return rows.length > 0;
+}
+
 export async function updateInfoUsaha(
   usahaId: number,
   nama: string,

@@ -7,6 +7,7 @@ import { getSession } from "@/lib/auth";
 import {
   createPegawaiForUsaha,
   getUsahaMembership,
+  hasJurnalUsaha,
   updateInfoUsaha,
 } from "@/lib/usaha";
 import {
@@ -111,6 +112,20 @@ export async function updateInfoUsahaAction(
     !isValidPeriodeMulai(validTahun, validBulan)
   ) {
     return fail("Periode awal usaha tidak boleh melewati bulan ini.");
+  }
+  if (validTahun !== usaha.tahunMulai || validBulan !== usaha.bulanMulai) {
+    let adaJurnal = false;
+    try {
+      adaJurnal = await hasJurnalUsaha(usaha.id);
+    } catch (error) {
+      console.error("Gagal memeriksa data usaha:", error);
+      return fail("Terjadi kendala saat memeriksa data usaha. Coba lagi.");
+    }
+    if (adaJurnal) {
+      return fail(
+        "Periode awal terkunci karena sudah ada saldo awal atau transaksi tercatat.",
+      );
+    }
   }
 
   try {

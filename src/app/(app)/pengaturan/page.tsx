@@ -5,7 +5,7 @@ import { TambahPegawaiForm } from "@/components/pengaturan/TambahPegawaiForm";
 import { requireActiveUsaha } from "@/lib/active-usaha";
 import { formatTanggalPendek } from "@/lib/format";
 import { ROLE_LABELS } from "@/lib/roles";
-import { listAnggotaUsaha } from "@/lib/usaha";
+import { hasJurnalUsaha, listAnggotaUsaha } from "@/lib/usaha";
 import {
   formatMulaiUsaha,
   getTahunMulaiOptions,
@@ -23,7 +23,10 @@ export default function PengaturanPage() {
 
 async function PengaturanContent() {
   const { session, usaha } = await requireActiveUsaha();
-  const anggota = await listAnggotaUsaha(usaha.id);
+  const [anggota, periodeTerkunci] = await Promise.all([
+    listAnggotaUsaha(usaha.id),
+    hasJurnalUsaha(usaha.id),
+  ]);
   const tahunOptions = Array.from(
     new Set([usaha.tahunMulai, ...getTahunMulaiOptions()]),
   ).sort((a, b) => b - a);
@@ -67,6 +70,7 @@ async function PengaturanContent() {
               tahunMulai={usaha.tahunMulai}
               bulanMulai={usaha.bulanMulai}
               tahunOptions={tahunOptions}
+              periodeTerkunci={periodeTerkunci}
               canEdit={usaha.role === "pemilik"}
             />
           </div>

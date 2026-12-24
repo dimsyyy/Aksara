@@ -22,6 +22,7 @@ export function InfoUsahaCard({
   tahunMulai,
   bulanMulai,
   tahunOptions,
+  periodeTerkunci,
   canEdit,
 }: {
   nama: string;
@@ -29,6 +30,7 @@ export function InfoUsahaCard({
   tahunMulai: number;
   bulanMulai: number;
   tahunOptions: number[];
+  periodeTerkunci: boolean;
   canEdit: boolean;
 }) {
   const [editing, setEditing] = useState(false);
@@ -63,6 +65,12 @@ export function InfoUsahaCard({
             <dd>{formatMulaiUsaha(tahunMulai, bulanMulai)}</dd>
           </div>
         </dl>
+        {canEdit && periodeTerkunci ? (
+          <p className={styles.note}>
+            Periode awal terkunci karena sudah ada saldo awal atau transaksi
+            tercatat.
+          </p>
+        ) : null}
         {canEdit ? (
           <div className={styles.infoActions}>
             <button
@@ -132,6 +140,7 @@ export function InfoUsahaCard({
             id="usaha-tahun"
             name="tahun_mulai"
             className={styles.input}
+            disabled={periodeTerkunci}
             defaultValue={String(state.tahunMulai ?? tahunMulai)}
           >
             {tahunOptions.map((tahun) => (
@@ -140,6 +149,9 @@ export function InfoUsahaCard({
               </option>
             ))}
           </select>
+          {periodeTerkunci ? (
+            <input type="hidden" name="tahun_mulai" value={tahunMulai} />
+          ) : null}
         </div>
 
         <div className={styles.field}>
@@ -150,6 +162,7 @@ export function InfoUsahaCard({
             id="usaha-bulan"
             name="bulan_mulai"
             className={styles.input}
+            disabled={periodeTerkunci}
             defaultValue={String(state.bulanMulai ?? bulanMulai)}
           >
             {NAMA_BULAN.map((nama, index) => (
@@ -158,11 +171,16 @@ export function InfoUsahaCard({
               </option>
             ))}
           </select>
+          {periodeTerkunci ? (
+            <input type="hidden" name="bulan_mulai" value={bulanMulai} />
+          ) : null}
         </div>
       </div>
 
       <p className={styles.hint}>
-        Bagan akun yang sudah ada tidak berubah saat jenis usaha diubah.
+        {periodeTerkunci
+          ? "Periode awal terkunci karena sudah ada saldo awal atau transaksi tercatat."
+          : "Bagan akun yang sudah ada tidak berubah saat jenis usaha diubah."}
       </p>
 
       <div className={styles.formActions}>
