@@ -192,6 +192,30 @@
   border-bottom: var(--rule-hair) solid var(--color-rule);
 }
 
+.itemEditing {
+  display: block;
+}
+
+.itemActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: var(--space-xs);
+}
+
+.editBox {
+  width: 100%;
+}
+
+.editHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+}
+
 .item:first-child {
   padding-top: 0;
 }
@@ -259,7 +283,9 @@
   gap: var(--space-2xs);
 }
 
-.deleteButton {
+.deleteButton,
+.editButton,
+.cancelButton {
   min-height: 44px;
   padding: 0 var(--space-sm);
   border: 0;
@@ -274,12 +300,28 @@
     color var(--dur-fast) var(--ease-out);
 }
 
+.editButton {
+  color: var(--color-ink-2);
+}
+
+.cancelButton {
+  color: var(--color-muted);
+}
+
 .deleteButton:hover:not(:disabled) {
   background: var(--error-bg);
   color: var(--color-ink);
 }
 
-.deleteButton:disabled {
+.editButton:hover:not(:disabled),
+.cancelButton:hover:not(:disabled) {
+  background: var(--field-bg-hover);
+  color: var(--color-ink);
+}
+
+.deleteButton:disabled,
+.editButton:disabled,
+.cancelButton:disabled {
   opacity: 0.65;
   cursor: progress;
 }
@@ -343,6 +385,10 @@
     justify-items: start;
   }
 
+  .itemActions {
+    justify-content: flex-start;
+  }
+
   .rowError {
     text-align: left;
   }
@@ -351,7 +397,9 @@
 @media (prefers-reduced-motion: reduce) {
   .input,
   .submit,
-  .deleteButton {
+  .deleteButton,
+  .editButton,
+  .cancelButton {
     transition: none;
   }
 }

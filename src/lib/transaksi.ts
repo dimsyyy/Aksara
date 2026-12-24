@@ -7,6 +7,7 @@ export {
   JENIS_TRANSAKSI_LABELS,
   TRANSAKSI_CONFIG,
   getArahTransaksi,
+  inferTransaksiArah,
   isJenisTransaksi,
 } from "./transaksi-meta";
 export type { JenisTransaksi } from "./transaksi-meta";
@@ -19,6 +20,8 @@ export type Transaksi = {
   rincian: string;
   arah: "masuk" | "keluar" | "jurnal";
   nominal: number;
+  debitAkunId: number;
+  kreditAkunId: number;
 };
 
 export type NewTransaksi = {
@@ -30,6 +33,8 @@ export type NewTransaksi = {
   debitAkunId: number;
   kreditAkunId: number;
 };
+
+export type UpdateTransaksi = Omit<NewTransaksi, "userId"> & { id: number };
 
 export async function listTransaksiByUsaha(
   usahaId: number,
@@ -43,6 +48,8 @@ export async function listTransaksiByUsaha(
        j.keterangan,
        COALESCE(SUM(jl.debit), 0) AS total,
        COALESCE(SUM(CASE WHEN a.is_kas = 1 THEN jl.debit - jl.kredit ELSE 0 END), 0) AS kas_bersih,
+       MAX(CASE WHEN jl.debit > 0 THEN jl.akun_id END) AS debit_akun_id,
+       MAX(CASE WHEN jl.kredit > 0 THEN jl.akun_id END) AS kredit_akun_id,
        GROUP_CONCAT(
          CASE
            WHEN jl.debit > 0 THEN CONCAT(a.nama, ' (debit)')
@@ -79,6 +86,8 @@ export async function listTransaksiByUsaha(
       rincian: row.rincian ? String(row.rincian) : "-",
       arah,
       nominal: arah === "jurnal" ? total : Math.abs(kasBersih),
+      debitAkunId: Number(row.debit_akun_id ?? 0),
+      kreditAkunId: Number(row.kredit_akun_id ?? 0),
     };
   });
 }
@@ -123,6 +132,55 @@ export async function createTransaksi(input: NewTransaksi): Promise<number> {
 
     await connection.commit();
     return jurnalId;
+  } catch (error) {
+    await connection.rollback();
+    throw error;
+  } finally {
+    connection.release();
+  }
+}
+
+export async function updateTransaksi(input: UpdateTransaksi): Promise<boolean> {
+  const connection = await pool.getConnection();
+
+  try {
+    await connection.beginTransaction();
+
+    const [rows] = await connection.query<RowDataPacket[]>(
+      `SELECT id FROM jurnal
+       WHERE id = ? AND usaha_id = ? AND nomor <> 'SALDO-AWAL'
+       LIMIT 1 FOR UPDATE`,
+      [input.id, input.usahaId],
+    );
+    if (!rows[0]) {
+      await connection.rollback();
+      return false;
+    }
+
+    await connection.query(
+      `UPDATE jurnal
+       SET tanggal = ?, keterangan = ?
+       WHERE id = ? AND usaha_id = ?`,
+      [input.tanggal, input.keterangan, input.id, input.usahaId],
+    );
+    await connection.query("DELETE FROM jurnal_baris WHERE jurnal_id = ?", [
+      input.id,
+    ]);
+
+    const nominal = input.nominal.toFixed(2);
+    await connection.query(
+      `INSERT INTO jurnal_baris (jurnal_id, akun_id, debit, kredit)
+       VALUES ?`,
+      [
+        [
+          [input.id, input.debitAkunId, nominal, 0],
+          [input.id, input.kreditAkunId, 0, nominal],
+        ],
+      ],
+    );
+
+    await connection.commit();
+    return true;
   } catch (error) {
     await connection.rollback();
     throw error;

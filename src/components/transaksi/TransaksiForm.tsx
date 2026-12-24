@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import {
   createTransaksiAction,
+  updateTransaksiAction,
   type TransaksiFormState,
 } from "@/app/actions/transaksi";
 import type { Akun } from "@/lib/akun-meta";
@@ -17,36 +18,60 @@ import styles from "@/app/(app)/transaksi/transaksi.module.css";
 
 const INITIAL_STATE: TransaksiFormState = {};
 
+export type EditTransaksiData = {
+  id: number;
+  jenis: JenisTransaksi;
+  tanggal: string;
+  keterangan: string;
+  nominal: number;
+  akunUtamaId: number;
+  akunLawanId: number;
+};
+
 export function TransaksiForm({
   akun,
   today,
   tanggalMulai,
+  transaksi,
+  onSuccess,
 }: {
   akun: Akun[];
   today: string;
   tanggalMulai: string;
+  transaksi?: EditTransaksiData;
+  onSuccess?: () => void;
 }) {
   const [state, formAction, pending] = useActionState(
-    createTransaksiAction,
+    transaksi ? updateTransaksiAction : createTransaksiAction,
     INITIAL_STATE,
   );
-  const [jenis, setJenis] = useState<JenisTransaksi>("penjualan_tunai");
+  const [jenis, setJenis] = useState<JenisTransaksi>(
+    transaksi?.jenis ?? "penjualan_tunai",
+  );
   const formRef = useRef<HTMLFormElement>(null);
+  const idPrefix = transaksi ? `edit-${transaksi.id}` : "trx";
   const config = TRANSAKSI_CONFIG[jenis];
   const utamaAccounts = akun.filter(config.utama);
   const lawanAccounts = akun.filter(config.lawan);
+  const akunUtama = state.akunUtama ?? (transaksi ? String(transaksi.akunUtamaId) : "");
+  const akunLawan = state.akunLawan ?? (transaksi ? String(transaksi.akunLawanId) : "");
   const utamaDefault =
-    utamaAccounts.find((item) => String(item.id) === state.akunUtama)?.id ??
+    utamaAccounts.find((item) => String(item.id) === akunUtama)?.id ??
     utamaAccounts[0]?.id ??
     "";
   const lawanDefault =
-    lawanAccounts.find((item) => String(item.id) === state.akunLawan)?.id ??
+    lawanAccounts.find((item) => String(item.id) === akunLawan)?.id ??
     lawanAccounts[0]?.id ??
     "";
 
   useEffect(() => {
-    if (state.success) formRef.current?.reset();
-  }, [state]);
+    if (!state.success) return;
+    if (transaksi) {
+      onSuccess?.();
+    } else {
+      formRef.current?.reset();
+    }
+  }, [state, transaksi, onSuccess]);
 
   return (
     <form
@@ -55,23 +80,26 @@ export function TransaksiForm({
       className={styles.form}
       noValidate
     >
+      {transaksi ? (
+        <input type="hidden" name="id" value={transaksi.id} />
+      ) : null}
       {state.error ? (
         <p className={styles.error} role="alert">
           {state.error}
         </p>
       ) : null}
-      {state.success ? (
+      {state.success && !transaksi ? (
         <p className={styles.success} role="status">
           {state.success}
         </p>
       ) : null}
 
       <div className={styles.field}>
-        <label className={styles.label} htmlFor="trx-jenis">
+        <label className={styles.label} htmlFor={`${idPrefix}-jenis`}>
           Jenis transaksi
         </label>
         <select
-          id="trx-jenis"
+          id={`${idPrefix}-jenis`}
           name="jenis"
           className={styles.input}
           value={jenis}
@@ -97,61 +125,64 @@ export function TransaksiForm({
 
       <div className={styles.row}>
         <div className={styles.field}>
-          <label className={styles.label} htmlFor="trx-tanggal">
+          <label className={styles.label} htmlFor={`${idPrefix}-tanggal`}>
             Tanggal
           </label>
           <input
-            id="trx-tanggal"
+            id={`${idPrefix}-tanggal`}
             name="tanggal"
             type="date"
             className={styles.input}
             required
             min={tanggalMulai}
             max={today}
-            defaultValue={state.tanggal ?? today}
+            defaultValue={state.tanggal ?? transaksi?.tanggal ?? today}
           />
         </div>
 
         <div className={styles.field}>
-          <label className={styles.label} htmlFor="trx-nominal">
+          <label className={styles.label} htmlFor={`${idPrefix}-nominal`}>
             Nominal (Rp)
           </label>
           <input
-            id="trx-nominal"
+            id={`${idPrefix}-nominal`}
             name="nominal"
             type="text"
             inputMode="numeric"
             className={styles.input}
             required
             placeholder="Contoh: 1500000"
-            defaultValue={state.nominal ?? ""}
+            defaultValue={
+              state.nominal ??
+              (transaksi ? String(transaksi.nominal) : "")
+            }
           />
         </div>
       </div>
 
       <div className={styles.field}>
-        <label className={styles.label} htmlFor="trx-keterangan">
+        <label className={styles.label} htmlFor={`${idPrefix}-keterangan`}>
           Keterangan
         </label>
         <input
-          id="trx-keterangan"
+          id={`${idPrefix}-keterangan`}
           name="keterangan"
           type="text"
           className={styles.input}
           required
           maxLength={255}
           placeholder="Contoh: Penjualan barang dagangan"
-          defaultValue={state.keterangan ?? ""}
+          defaultValue={state.keterangan ?? transaksi?.keterangan ?? ""}
         />
       </div>
 
       <div className={styles.row}>
         <div className={styles.field}>
-          <label className={styles.label} htmlFor="trx-utama">
+          <label className={styles.label} htmlFor={`${idPrefix}-utama`}>
             {config.labelUtama}
           </label>
           <select
-            id="trx-utama"
+            id={`${idPrefix}-utama`}
             name="akun_utama"
             className={styles.input}
             required
@@ -167,11 +198,11 @@ export function TransaksiForm({
         </div>
 
         <div className={styles.field}>
-          <label className={styles.label} htmlFor="trx-lawan">
+          <label className={styles.label} htmlFor={`${idPrefix}-lawan`}>
             {config.labelLawan}
           </label>
           <select
-            id="trx-lawan"
+            id={`${idPrefix}-lawan`}
             name="akun_lawan"
             className={styles.input}
             required
@@ -190,10 +221,16 @@ export function TransaksiForm({
       <button
         type="submit"
         className={styles.submit}
-        disabled={pending || utamaAccounts.length === 0 || lawanAccounts.length === 0}
+        disabled={
+          pending || utamaAccounts.length === 0 || lawanAccounts.length === 0
+        }
         aria-busy={pending}
       >
-        {pending ? "Menyimpan..." : "Simpan transaksi"}
+        {pending
+          ? "Menyimpan..."
+          : transaksi
+            ? "Simpan perubahan"
+            : "Simpan transaksi"}
       </button>
     </form>
   );

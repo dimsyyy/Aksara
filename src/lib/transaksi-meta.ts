@@ -222,6 +222,41 @@ export function getArahTransaksi(
     : { debitAkunId: lawan.id, kreditAkunId: utama.id };
 }
 
+export type TransaksiArah = {
+  jenis: JenisTransaksi;
+  akunUtamaId: number;
+  akunLawanId: number;
+};
+
+export function inferTransaksiArah(
+  akun: Akun[],
+  debitAkunId: number,
+  kreditAkunId: number,
+): TransaksiArah | null {
+  const debit = akun.find((item) => item.id === debitAkunId);
+  const kredit = akun.find((item) => item.id === kreditAkunId);
+  if (!debit || !kredit) return null;
+
+  for (const jenis of JENIS_TRANSAKSI) {
+    const config = TRANSAKSI_CONFIG[jenis];
+    const pasangan: [Akun, Akun][] = [
+      [debit, kredit],
+      [kredit, debit],
+    ];
+    for (const [utama, lawan] of pasangan) {
+      if (!config.utama(utama) || !config.lawan(lawan)) continue;
+      const arah = getArahTransaksi(jenis, utama, lawan);
+      if (
+        arah?.debitAkunId === debitAkunId &&
+        arah.kreditAkunId === kreditAkunId
+      ) {
+        return { jenis, akunUtamaId: utama.id, akunLawanId: lawan.id };
+      }
+    }
+  }
+  return null;
+}
+
 export function isJenisTransaksi(value: unknown): value is JenisTransaksi {
   return (
     typeof value === "string" &&

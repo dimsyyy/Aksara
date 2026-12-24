@@ -16,6 +16,7 @@ import {
   getArahTransaksi,
   isJenisTransaksi,
   TRANSAKSI_CONFIG,
+  updateTransaksi,
   type JenisTransaksi,
 } from "@/lib/transaksi";
 
@@ -76,12 +77,22 @@ function toDateString(date: Date) {
   return `${year}-${month}-${day}`;
 }
 
-export async function createTransaksiAction(
-  _previousState: TransaksiFormState,
-  formData: FormData,
-): Promise<TransaksiFormState> {
-  const { userId, usaha } = await requireUsaha();
+type TransaksiValid = {
+  id?: number;
+  jenis: JenisTransaksi;
+  tanggal: string;
+  keterangan: string;
+  nominal: number;
+  debitAkunId: number;
+  kreditAkunId: number;
+};
 
+async function validateTransaksi(
+  usaha: UsahaMembership,
+  formData: FormData,
+  isEdit: boolean,
+): Promise<{ error: TransaksiFormState } | { data: TransaksiValid }> {
+  const idRaw = readText(formData, "id");
   const jenisRaw = readText(formData, "jenis");
   const tanggal = readText(formData, "tanggal");
   const keterangan = readText(formData, "keterangan");
@@ -97,7 +108,15 @@ export async function createTransaksiAction(
     akunUtama: akunKasRaw || undefined,
     akunLawan: akunLawanRaw || undefined,
   };
-  const fail = (error: string): TransaksiFormState => ({ ...values, error });
+  const fail = (error: string) => ({ error: { ...values, error } });
+
+  let id: number | undefined;
+  if (isEdit) {
+    id = Number(idRaw);
+    if (!Number.isInteger(id) || id <= 0) {
+      return fail("Transaksi tidak ditemukan.");
+    }
+  }
 
   if (!isJenisTransaksi(jenisRaw)) {
     return fail("Jenis transaksi belum dipilih.");
@@ -159,24 +178,86 @@ export async function createTransaksiAction(
     return fail("Akun lawan tidak sesuai dengan jenis transaksi.");
   }
 
-  try {
-    await createTransaksi({
-      usahaId: usaha.id,
-      userId,
+  return {
+    data: {
+      id,
+      jenis,
       tanggal,
       keterangan,
       nominal,
       debitAkunId: arah.debitAkunId,
       kreditAkunId: arah.kreditAkunId,
+    },
+  };
+}
+
+export async function createTransaksiAction(
+  _previousState: TransaksiFormState,
+  formData: FormData,
+): Promise<TransaksiFormState> {
+  const { userId, usaha } = await requireUsaha();
+  const parsed = await validateTransaksi(usaha, formData, false);
+  if ("error" in parsed) return parsed.error;
+  const data = parsed.data;
+
+  try {
+    await createTransaksi({
+      usahaId: usaha.id,
+      userId,
+      tanggal: data.tanggal,
+      keterangan: data.keterangan,
+      nominal: data.nominal,
+      debitAkunId: data.debitAkunId,
+      kreditAkunId: data.kreditAkunId,
     });
   } catch (error) {
     console.error("Gagal menyimpan transaksi:", error);
-    return fail("Terjadi kendala saat menyimpan transaksi. Coba lagi.");
+    return { error: "Terjadi kendala saat menyimpan transaksi. Coba lagi." };
   }
 
   revalidatePath("/transaksi");
   revalidatePath("/dashboard");
+  revalidatePath("/laporan");
   return { success: "Transaksi tersimpan." };
+}
+
+export async function updateTransaksiAction(
+  _previousState: TransaksiFormState,
+  formData: FormData,
+): Promise<TransaksiFormState> {
+  const { usaha } = await requireUsaha();
+
+  if (usaha.role !== "pemilik") {
+    return { error: "Hanya Pemilik yang dapat mengedit transaksi." };
+  }
+
+  const parsed = await validateTransaksi(usaha, formData, true);
+  if ("error" in parsed) return parsed.error;
+  const data = parsed.data;
+  if (!data.id) return { error: "Transaksi tidak ditemukan." };
+
+  try {
+    const updated = await updateTransaksi({
+      id: data.id,
+      usahaId: usaha.id,
+      tanggal: data.tanggal,
+      keterangan: data.keterangan,
+      nominal: data.nominal,
+      debitAkunId: data.debitAkunId,
+      kreditAkunId: data.kreditAkunId,
+    });
+    if (!updated) {
+      return { error: "Transaksi tidak ditemukan." };
+    }
+  } catch (error) {
+    console.error("Gagal memperbarui transaksi:", error);
+    return { error: "Terjadi kendala saat memperbarui transaksi. Coba lagi." };
+  }
+
+  revalidatePath("/transaksi");
+  revalidatePath("/dashboard");
+  revalidatePath("/laporan");
+  return { success: "Transaksi diperbarui." };
 }
 
 export async function deleteTransaksiAction(
@@ -206,5 +287,6 @@ export async function deleteTransaksiAction(
 
   revalidatePath("/transaksi");
   revalidatePath("/dashboard");
+  revalidatePath("/laporan");
   return { success: "Transaksi dihapus." };
 }

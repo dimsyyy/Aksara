@@ -1,11 +1,13 @@
 import { Suspense } from "react";
-import { DeleteTransaksiButton } from "@/components/transaksi/DeleteTransaksiButton";
 import { TransaksiForm } from "@/components/transaksi/TransaksiForm";
+import { TransaksiItem } from "@/components/transaksi/TransaksiItem";
 import { requireActiveUsaha } from "@/lib/active-usaha";
 import { listAkunByUsaha } from "@/lib/akun";
-import { formatRupiah, formatTanggalPendek } from "@/lib/format";
 import { ROLE_LABELS } from "@/lib/roles";
-import { listTransaksiByUsaha } from "@/lib/transaksi";
+import {
+  inferTransaksiArah,
+  listTransaksiByUsaha,
+} from "@/lib/transaksi";
 import {
   formatMulaiUsaha,
   getTanggalMulaiUsaha,
@@ -33,6 +35,11 @@ async function TransaksiContent() {
   const akun = await listAkunByUsaha(usaha.id);
   const isPemilik = usaha.role === "pemilik";
   const transaksi = isPemilik ? await listTransaksiByUsaha(usaha.id) : [];
+  const today = toDateString(new Date());
+  const tanggalMulai = getTanggalMulaiUsaha(
+    usaha.tahunMulai,
+    usaha.bulanMulai,
+  );
 
   return (
     <main className={styles.main}>
@@ -61,11 +68,8 @@ async function TransaksiContent() {
             </div>
             <TransaksiForm
               akun={akun}
-              today={toDateString(new Date())}
-              tanggalMulai={getTanggalMulaiUsaha(
-                usaha.tahunMulai,
-                usaha.bulanMulai,
-              )}
+              today={today}
+              tanggalMulai={tanggalMulai}
             />
           </section>
 
@@ -97,31 +101,22 @@ async function TransaksiContent() {
             ) : transaksi.length > 0 ? (
               <ul className={styles.list}>
                 {transaksi.map((item) => (
-                  <li key={item.id} className={styles.item}>
-                    <div className={styles.itemMain}>
-                      <p className={styles.itemTitle}>{item.keterangan}</p>
-                      <p className={styles.itemMeta}>
-                        {formatTanggalPendek(item.tanggal)} · {item.nomor}
-                      </p>
-                      <p className={styles.itemRincian}>{item.rincian}</p>
-                    </div>
-                    <div className={styles.itemSide}>
-                      <span
-                        className={`${styles.amount} ${styles[item.arah]}`}
-                      >
-                        {item.arah === "masuk"
-                          ? "+"
-                          : item.arah === "keluar"
-                            ? "−"
-                            : ""}
-                        {formatRupiah(item.nominal)}
-                      </span>
-                      <DeleteTransaksiButton
-                        id={item.id}
-                        nomor={item.nomor}
-                      />
-                    </div>
-                  </li>
+                  <TransaksiItem
+                    key={item.id}
+                    item={item}
+                    akun={akun}
+                    today={today}
+                    tanggalMulai={tanggalMulai}
+                    edit={
+                      item.nomor === "SALDO-AWAL"
+                        ? null
+                        : inferTransaksiArah(
+                            akun,
+                            item.debitAkunId,
+                            item.kreditAkunId,
+                          )
+                    }
+                  />
                 ))}
               </ul>
             ) : (
